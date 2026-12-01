@@ -32,6 +32,8 @@ body {
   letter-spacing: .02em;
   text-transform: uppercase;
 }
+header nav a { text-decoration: none; white-space: nowrap; }
+header nav a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* Franja diagonal de seguridad (decorativa) */
 .franja-seguridad {

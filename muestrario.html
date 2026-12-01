@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151922">
+  <title>Muestrario de logos | Taller Textil</title>
+  <link rel="stylesheet" href="muestrario.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./index.html" aria-label="Volver al cotizador del taller">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span><strong>Muestrario</strong><small>CONTROL DE LOGOS</small></span>
+    </a>
+    <div class="header-tools">
+      <nav class="site-tabs" aria-label="Secciones del taller">
+        <a href="./index.html">Cotizador</a>
+        <a href="./muestrario.html" aria-current="page">Muestrario</a>
+      </nav>
+      <span class="local-note">Tus imágenes se procesan en este dispositivo</span>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">DTF · SERIGRAFÍA · PRODUCCIÓN</p>
+        <h1 id="page-title">Inventario imprimible</h1>
+        <p>Organiza tus logos en hojas listas para revisar, producir o guardar como PDF.</p>
+      </div>
+      <label class="upload-button" for="batch">＋ Añadir logos</label>
+      <input id="batch" type="file" multiple accept="image/png,image/jpeg,image/webp,image/svg+xml">
+    </section>
+
+    <section class="controls" aria-label="Configuración del muestrario">
+      <label class="field field-title">Título
+        <input id="heading" value="MUESTRARIO DE LOGOS" maxlength="80">
+      </label>
+      <label class="field">Pedido
+        <input id="order" maxlength="60" placeholder="Número o referencia">
+      </label>
+      <label class="field">Papel
+        <select id="paper">
+          <option value="letter">Carta</option>
+          <option value="a4">A4</option>
+          <option value="legal">Oficio (legal)</option>
+        </select>
+      </label>
+      <label class="field">Columnas
+        <input id="cols" type="number" min="1" max="6" value="2">
+      </label>
+      <label class="field">Filas
+        <input id="rows" type="number" min="1" max="10" value="5">
+      </label>
+      <label class="toggle"><input id="names" type="checkbox" checked> Mostrar nombres</label>
+      <label class="toggle"><input id="checks" type="checkbox" checked> Casillas de control</label>
+      <div class="actions">
+        <button id="print" class="primary" type="button" disabled>Imprimir / Guardar PDF</button>
+        <button id="clear" class="secondary" type="button" disabled>Vaciar muestrario</button>
+      </div>
+    </section>
+
+    <div class="summary">
+      <p id="status" role="status" aria-live="polite">Añade imágenes para comenzar tu muestrario.</p>
+      <span id="count"></span>
+    </div>
+    <section id="pages" aria-label="Vista previa del muestrario"></section>
+  </main>
+  <script type="module" src="muestrario.js"></script>
+</body>
+</html>
