@@ -1,6 +1,6 @@
 /* ==========================================================================
    styles.css — Configurador Visual y Cotizador de Ropa de Trabajo
-   Estilo industrial / construcción. Complementa a Tailwind (CDN).
+   Estilo industrial / construcción. Complementa el CSS de Tailwind compilado.
    ========================================================================== */
 
 /* ---------- Variables de diseño ---------- */
@@ -264,6 +264,8 @@ header nav a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   background: #fff; font-size: .95rem;
 }
 .campo:focus { outline: 2px solid var(--seguridad); border-color: var(--seguridad); }
+.aviso-campo:not([hidden]) { display: block; }
+.aviso-campo { margin-top: .35rem; color: var(--error); font-size: .75rem; font-weight: 500; }
 
 /* ---------- Desglose de precios ---------- */
 .fila-precio { display: flex; justify-content: space-between; gap: 1rem; padding: .35rem 0; font-size: .92rem; }

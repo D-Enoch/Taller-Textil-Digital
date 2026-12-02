@@ -10,12 +10,25 @@
     "validezDias": 15
   },
 
+  "extras": {
+    "gorro": 300,
+    "logoPechoAdicional": 200,
+    "logoUnaManga": 200,
+    "logoAmbasMangas": 300
+  },
+
+  "coloresCinta": [
+    { "id": "gris", "nombre": "Gris", "base": "#cbd5e1", "fondo": "#cbd5e1" },
+    { "id": "bicolor_verde", "nombre": "Bicolor verde y gris", "base": "#cbd5e1", "acento": "#84cc16", "fondo": "linear-gradient(135deg, #cbd5e1 0 42%, #84cc16 42% 58%, #cbd5e1 58% 100%)" },
+    { "id": "bicolor_naranja", "nombre": "Bicolor naranja y gris", "base": "#cbd5e1", "acento": "#f97316", "fondo": "linear-gradient(135deg, #cbd5e1 0 42%, #f97316 42% 58%, #cbd5e1 58% 100%)" }
+  ],
+
   "escalasDescuento": [
-    { "min": 1,   "max": 11,   "pct": 0, "etiqueta": "1-11 unidades",   "pctPorPaquete": { "camisa_cinta": 0, "cinta_logo": 0 } },
-    { "min": 12,  "max": 23,   "pct": 2, "etiqueta": "12-23 unidades",  "pctPorPaquete": { "camisa_cinta": 0.5, "cinta_logo": 1 } },
-    { "min": 24,  "max": 49,   "pct": 4, "etiqueta": "24-49 unidades",  "pctPorPaquete": { "camisa_cinta": 1, "cinta_logo": 2 } },
-    { "min": 50,  "max": 99,   "pct": 6, "etiqueta": "50-99 unidades",  "pctPorPaquete": { "camisa_cinta": 2, "cinta_logo": 3 } },
-    { "min": 100, "max": null, "pct": 8, "etiqueta": "100+ unidades",   "pctPorPaquete": { "camisa_cinta": 3, "cinta_logo": 4 }, "nota": "Descuento corporativo. Para volúmenes mayores puede aplicar una cotización especial." }
+    { "min": 1,   "max": 11,   "etiqueta": "1-11 unidades",   "pctPorPaquete": { "camisa_cinta": 0, "cinta_logo": 0 } },
+    { "min": 12,  "max": 23,   "etiqueta": "12-23 unidades",  "pctPorPaquete": { "camisa_cinta": 0.5, "cinta_logo": 1 } },
+    { "min": 24,  "max": 49,   "etiqueta": "24-49 unidades",  "pctPorPaquete": { "camisa_cinta": 1, "cinta_logo": 2 } },
+    { "min": 50,  "max": 99,   "etiqueta": "50-99 unidades",  "pctPorPaquete": { "camisa_cinta": 2, "cinta_logo": 3 } },
+    { "min": 100, "max": null, "etiqueta": "100+ unidades",   "pctPorPaquete": { "camisa_cinta": 3, "cinta_logo": 4 }, "nota": "Descuento corporativo. Para volúmenes mayores puede aplicar una cotización especial." }
   ],
 
   "tallas": ["S", "M", "L", "XL", "XXL", "3XL"],
@@ -64,8 +77,8 @@
       ],
 
       "cintas": [
-        { "id": "horizontal", "nombre": "Cinta 2\" Horizontal",            "descripcion": "Una banda horizontal centrada que atraviesa el pecho y las mangas.", "extra": 0 },
-        { "id": "cinta_35",   "nombre": "Cinta 3.5\" Vertical",            "descripcion": "Dos tiras verticales paralelas al frente y espalda.", "extra": 0 },
+        { "id": "horizontal", "nombre": "Cinta Horizontal",                "descripcion": "Una banda horizontal centrada que atraviesa el pecho y las mangas.", "extra": 0 },
+        { "id": "cinta_35",   "nombre": "Cinta 35cm Vertical",              "descripcion": "Dos tiras verticales paralelas al frente y espalda.", "extra": 0 },
         { "id": "hombro_abajo", "nombre": "Cintas verticales de hombro a ruedo", "descripcion": "Dos cintas desde los hombros hasta el ruedo, al frente y espalda.", "extra": 400 },
         { "id": "bicolor",    "nombre": "Cinta con tirantes",               "descripcion": "Bandas reflectivas con tirantes.",           "extra": 400 }
       ],

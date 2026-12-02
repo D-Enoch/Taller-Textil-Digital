@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "npm run build:css",
+    "build:css": "tailwindcss -c ./tailwind.config.js -i ./tailwind.input.css -o ./tailwind.css --minify",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17",
+    "vitest": "^2.1.9"
+  }
+}

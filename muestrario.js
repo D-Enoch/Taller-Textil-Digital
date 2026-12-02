@@ -1,12 +1,25 @@
+import { cargarLogosMuestrario, guardarLogosMuestrario } from './muestrario-store.mjs?v=8';
+
 const $ = id => document.getElementById(id);
 let items = [];
+let statusMessage = '';
+let statusIsError = false;
+const tiposPermitidos = new Set(['image/png', 'image/jpeg', 'image/webp']);
+
+function setStatus(message, isError = false) {
+  statusMessage = message;
+  statusIsError = isError;
+  updateStatus();
+}
 
 function updateStatus() {
   const total = items.length;
-  $('status').textContent = total
+  $('status').textContent = statusMessage || (total
     ? `${total} ${total === 1 ? 'logo añadido' : 'logos añadidos'} al muestrario.`
-    : 'Añade imágenes para comenzar tu muestrario.';
-  $('count').textContent = total ? `${Math.ceil(total / getPageCapacity())} ${Math.ceil(total / getPageCapacity()) === 1 ? 'hoja' : 'hojas'}` : '';
+    : 'Añade imágenes para comenzar tu muestrario.');
+  $('status').classList.toggle('status-error', statusIsError);
+  const hojas = Math.ceil(total / getPageCapacity());
+  $('count').textContent = total ? `${hojas} ${hojas === 1 ? 'hoja' : 'hojas'}` : '';
   $('print').disabled = total === 0;
   $('clear').disabled = total === 0;
 }
@@ -59,13 +72,13 @@ function render() {
       cell.className = 'cell';
       const image = document.createElement('img');
       image.src = item.url;
-      image.alt = item.name;
+      image.alt = item.nombre;
       cell.append(image);
 
       if ($('names').checked) {
         const name = document.createElement('span');
         name.className = 'cell-name';
-        name.textContent = `${offset + index + 1}. ${item.name}`;
+        name.textContent = `${offset + index + 1}. ${item.nombre}`;
         cell.append(name);
       }
 
@@ -80,12 +93,8 @@ function render() {
       remove.type = 'button';
       remove.className = 'remove-item';
       remove.textContent = 'Quitar';
-      remove.setAttribute('aria-label', `Quitar ${item.name}`);
-      remove.onclick = () => {
-        URL.revokeObjectURL(item.url);
-        items = items.filter(candidate => candidate !== item);
-        render();
-      };
+      remove.dataset.removeIndex = String(offset + index);
+      remove.setAttribute('aria-label', `Quitar ${item.nombre}`);
       cell.append(remove);
       grid.append(cell);
     });
@@ -98,21 +107,61 @@ function render() {
   updateStatus();
 }
 
-$('batch').addEventListener('change', event => {
-  for (const file of event.target.files) {
+async function guardarCambios(mensaje) {
+  try {
+    await guardarLogosMuestrario(items);
+    render();
+    setStatus(mensaje);
+    return true;
+  } catch (error) {
+    console.error('No se pudo guardar el muestrario:', error);
+    render();
+    setStatus('No se pudo guardar el muestrario en este dispositivo. Revisa el almacenamiento disponible e inténtalo de nuevo.', true);
+    return false;
+  }
+}
+
+async function añadirArchivos(files) {
+  if (!files.length) return;
+  const aceptados = files.filter(file => tiposPermitidos.has(file.type));
+  const rechazados = files.length - aceptados.length;
+  if (!aceptados.length) {
+    setStatus('Formato no válido. Usa imágenes PNG, JPEG o WebP.', true);
+    return;
+  }
+
+  aceptados.forEach(file => {
     items.push({
-      name: file.name.replace(/\.[^.]+$/, ''),
+      nombre: file.name.replace(/\.[^.]+$/, ''),
+      blob: file,
       url: URL.createObjectURL(file)
     });
+  });
+
+  const guardado = await guardarCambios(`${aceptados.length} ${aceptados.length === 1 ? 'logo añadido' : 'logos añadidos'} al muestrario.`);
+  if (guardado && rechazados) {
+    setStatus(`${aceptados.length} ${aceptados.length === 1 ? 'logo añadido' : 'logos añadidos'}; se omitieron ${rechazados} archivo(s). Usa PNG, JPEG o WebP.`);
   }
+}
+
+$('batch').addEventListener('change', event => {
+  const files = Array.from(event.target.files || []);
   event.target.value = '';
-  render();
+  añadirArchivos(files);
 });
 
-$('clear').addEventListener('click', () => {
+$('pages').addEventListener('click', async event => {
+  const button = event.target.closest('[data-remove-index]');
+  if (!button) return;
+  const [removed] = items.splice(Number(button.dataset.removeIndex), 1);
+  if (removed) URL.revokeObjectURL(removed.url);
+  await guardarCambios('Logo quitado del muestrario.');
+});
+
+$('clear').addEventListener('click', async () => {
   items.forEach(item => URL.revokeObjectURL(item.url));
   items = [];
-  render();
+  await guardarCambios('Muestrario vaciado.');
 });
 
 for (const id of ['heading', 'order', 'paper', 'cols', 'rows', 'names', 'checks']) {
@@ -124,4 +173,25 @@ $('print').addEventListener('click', () => {
   if (items.length) window.print();
 });
 
-render();
+async function iniciar() {
+  try {
+    const guardados = await cargarLogosMuestrario();
+    items = guardados.map(logo => ({
+      nombre: logo.nombre,
+      blob: logo.blob,
+      url: URL.createObjectURL(logo.blob)
+    }));
+    render();
+    if (items.length) setStatus(`${items.length} ${items.length === 1 ? 'logo restaurado' : 'logos restaurados'} desde este dispositivo.`);
+  } catch (error) {
+    console.error('No se pudo cargar el muestrario guardado:', error);
+    render();
+    setStatus('No se pudo cargar el muestrario guardado en este dispositivo.', true);
+  }
+}
+
+window.addEventListener('pagehide', () => {
+  items.forEach(item => URL.revokeObjectURL(item.url));
+}, { once: true });
+
+iniciar();

@@ -3,6 +3,8 @@
    ========================================================================== */
 'use strict';
 
+import { calcularCotizacion, escalasPara } from './calculo.mjs?v=7';
+
 const RUTA_CATALOGO = './productos.json';
 const RUTA_TEXTOS = './textos.json';
 
@@ -24,25 +26,20 @@ const estado = {
   logoEspaldaIgual: true,
   ambasMangas: false,
   ubicacionesManga: { manga_izq: false, manga_der: false },
-  logos: { principal: null, pecho_der: null, espalda: null, manga_izq: null, manga_der: null },
-  logosOriginales: { principal: null, pecho_der: null, espalda: null, manga_izq: null, manga_der: null },
-  quitarFondoLogo: { principal: true, pecho_der: true, espalda: true, manga_izq: true, manga_der: true },
-  toleranciaFondoLogo: { principal: 35, pecho_der: 35, espalda: 35, manga_izq: 35, manga_der: 35 },
-  versionProcesoLogo: { principal: 0, pecho_der: 0, espalda: 0, manga_izq: 0, manga_der: 0 },
+  zonas: {
+    principal: { imagen: null, original: null, quitarFondo: true, tolerancia: 35, version: 0, carga: '' },
+    pecho_der: { imagen: null, original: null, quitarFondo: true, tolerancia: 35, version: 0, carga: '' },
+    espalda: { imagen: null, original: null, quitarFondo: true, tolerancia: 35, version: 0, carga: '' },
+    manga_izq: { imagen: null, original: null, quitarFondo: true, tolerancia: 35, version: 0, carga: '' },
+    manga_der: { imagen: null, original: null, quitarFondo: true, tolerancia: 35, version: 0, carga: '' }
+  },
   revisionLogos: 0,
-  cargaLogo: { principal: '', pecho_der: '', espalda: '', manga_izq: '', manga_der: '' },
   vista: 'front',
   aplicarIva: true,
   conGorro: false,     // Estado del switch de capucha/gorro
   zoom: 1,
   tallas: {}
 };
-
-const COLORES_CINTA = [
-  { id: 'gris', nombre: 'Gris', base: '#cbd5e1', fondo: '#cbd5e1' },
-  { id: 'bicolor_verde', nombre: 'Bicolor verde y gris', base: '#cbd5e1', acento: '#84cc16', fondo: 'linear-gradient(135deg, #cbd5e1 0 42%, #84cc16 42% 58%, #cbd5e1 58% 100%)' },
-  { id: 'bicolor_naranja', nombre: 'Bicolor naranja y gris', base: '#cbd5e1', acento: '#f97316', fondo: 'linear-gradient(135deg, #cbd5e1 0 42%, #f97316 42% 58%, #cbd5e1 58% 100%)' }
-];
 
 const $  = (sel, raiz = document) => raiz.querySelector(sel);
 const $$ = (sel, raiz = document) => Array.from(raiz.querySelectorAll(sel));
@@ -81,7 +78,7 @@ function aplicarTextos() {
     });
   });
 
-  COLORES_CINTA.forEach((color) => {
+  catalogo.coloresCinta.forEach((color) => {
     const nombre = textos.coloresCinta && textos.coloresCinta[color.id];
     if (typeof nombre === 'string') color.nombre = nombre;
   });
@@ -91,7 +88,7 @@ const lineaActual     = () => catalogo.lineas.find((l) => l.id === estado.linea)
 const mangaActual     = () => catalogo.mangas.find((m) => m.id === estado.manga);
 const telaActual      = () => lineaActual().telas.find((t) => t.id === estado.tela);
 const colorActual     = () => catalogo.colores.find((c) => c.id === estado.color);
-const colorCintaActual = () => COLORES_CINTA.find((c) => c.id === estado.colorCinta) || COLORES_CINTA[0];
+const colorCintaActual = () => catalogo.coloresCinta.find((c) => c.id === estado.colorCinta) || catalogo.coloresCinta[0];
 const paqueteActual   = () => lineaActual().paquetes.find((p) => p.id === estado.paquete) || null;
 const cintaActual     = () => lineaActual().cintas.find((c) => c.id === estado.cinta);
 const nombreCintaConfigurada = (cinta = cintaActual()) =>
@@ -271,7 +268,7 @@ function htmlLogo(vista, uid) {
   if (!m) return '';
 
   const html = ubicacionesLogoActivas(vista).map(({ ubicacion, zona }) =>
-    rectLogo(ubicacion, uid, m, estado.logos[zona])
+    rectLogo(ubicacion, uid, m, estado.zonas[zona].imagen)
   ).join('');
   return html ? `<g>${html}</g>` : '';
 }
@@ -295,7 +292,7 @@ function ubicacionesLogoActivas(vista) {
 
 function contenidoMascaraCinta(vista) {
   const recortes = ubicacionesLogoActivas(vista).map(({ ubicacion, zona }) => {
-    const marco = marcoLogo(ubicacion, Boolean(estado.logos[zona]));
+    const marco = marcoLogo(ubicacion, Boolean(estado.zonas[zona].imagen));
     return `<rect x="${marco.x - 4}" y="${marco.y - 4}" width="${marco.w + 8}" height="${marco.h + 8}" fill="black" rx="4"/>`;
   }).join('');
   return `<rect x="-50" y="-50" width="400" height="450" fill="white"/>${recortes}`;
@@ -306,7 +303,7 @@ function htmlMascaraCinta(vista, uid) {
 }
 
 function claveEstadoLogo(vista) {
-  const tamanosImagenes = Object.values(estado.logos).map((imagen) => imagen ? imagen.length : 0).join(',');
+  const tamanosImagenes = Object.values(estado.zonas).map(({ imagen }) => imagen ? imagen.length : 0).join(',');
   return `${estado.linea}|${estado.manga}|${vista}|${estado.marcaje}|${estado.ubicacion}|${estado.ubicacion2}|${estado.logoEspalda}|${estado.logoEspaldaIgual}|${estado.ubicacionesManga.manga_izq}|${estado.ubicacionesManga.manga_der}|${estado.revisionLogos}|${tamanosImagenes}`;
 }
 
@@ -517,7 +514,7 @@ function renderCintas() {
 }
 
 function renderColoresCinta() {
-  $('#listaColoresCinta').innerHTML = COLORES_CINTA.map((c) => `
+  $('#listaColoresCinta').innerHTML = catalogo.coloresCinta.map((c) => `
     <button type="button" class="swatch" data-accion="color-cinta" data-id="${c.id}"
             style="background:${c.fondo}" title="${esc(c.nombre)}" aria-label="${esc(c.nombre)}"
             aria-pressed="${c.id === estado.colorCinta}"></button>`).join('');
@@ -566,7 +563,7 @@ function renderUbicaciones() {
   const nombresSecundarios = textosConfiguracion.ubicacionesLogoAdicionales || {};
   const secundarios = [{ id: 'ninguna', nombre: 'Ninguna', extra: 0 }];
   if (['pecho_izq', 'centro'].includes(estado.ubicacion)) {
-    secundarios.push({ id: 'pecho_der', nombre: 'Pecho derecho adicional', extra: 200 });
+    secundarios.push({ id: 'pecho_der', nombre: 'Pecho derecho adicional', extra: catalogo.extras.logoPechoAdicional });
   }
   $('#listaUbicaciones2').innerHTML = secundarios.map((opcion) => {
     const texto = nombresSecundarios[opcion.id];
@@ -582,16 +579,17 @@ function renderUbicaciones() {
 }
 
 function htmlCargadorLogo(zona, titulo) {
-  const imagen = estado.logos[zona];
-  const cargando = estado.cargaLogo[zona];
+  const zonaEstado = estado.zonas[zona];
+  const imagen = zonaEstado.imagen;
+  const cargando = zonaEstado.carga;
   const switchFondoId = `checkQuitarFondoLogo-${zona}`;
-  const controlFondo = imagen && estado.quitarFondoLogo[zona]
+  const controlFondo = imagen && zonaEstado.quitarFondo
     ? `<div class="mt-3">
         <div class="flex items-center justify-between gap-2">
           <label for="toleranciaFondoLogo-${zona}" class="text-xs font-semibold text-slate-700">Limpieza de fondo (tolerancia)</label>
-          <output class="text-xs font-semibold text-slate-600" data-tolerancia-valor="${zona}">${estado.toleranciaFondoLogo[zona]}</output>
+          <output class="text-xs font-semibold text-slate-600" data-tolerancia-valor="${zona}">${zonaEstado.tolerancia}</output>
         </div>
-        <input id="toleranciaFondoLogo-${zona}" type="range" min="5" max="120" value="${estado.toleranciaFondoLogo[zona]}"
+        <input id="toleranciaFondoLogo-${zona}" type="range" min="5" max="120" value="${zonaEstado.tolerancia}"
                class="w-full accent-amber-500" data-tolerancia-zona="${zona}" aria-label="Tolerancia de limpieza para ${esc(titulo.toLowerCase())}">
       </div>
       <button type="button" class="btn-ia-logo" data-accion="quitar-fondo-ia" data-zona="${zona}" ${cargando ? 'disabled' : ''}>
@@ -611,7 +609,7 @@ function htmlCargadorLogo(zona, titulo) {
       <span class="relative inline-flex h-6 w-11 flex-none">
         <input type="checkbox" id="${switchFondoId}" class="peer sr-only" role="switch"
                data-quitar-fondo-zona="${zona}" aria-label="Quitar fondo automáticamente para ${esc(titulo.toLowerCase())}"
-               ${estado.quitarFondoLogo[zona] ? 'checked' : ''}>
+               ${zonaEstado.quitarFondo ? 'checked' : ''}>
         <span class="absolute inset-0 rounded-full bg-slate-300 transition-colors peer-checked:bg-amber-500"></span>
         <span class="absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5"></span>
       </span>
@@ -682,68 +680,38 @@ function renderPanelDependiente() {
 /* ==========================================================================
    MOTOR DE COTIZACIÓN
    ========================================================================== */
-function escalasPara(paquete) {
-  const escalas = catalogo.escalasDescuento;
-  return escalas.map((escala) => {
-    const porcentajes = escala.pctPorPaquete;
-    if (!porcentajes || !Number.isFinite(porcentajes[paquete.id])) {
-      throw new Error(`Falta configurar el descuento del paquete "${paquete.id}" en ${escala.etiqueta}.`);
-    }
-    return { ...escala, pct: porcentajes[paquete.id] };
-  });
-}
-
-function escalaPara(cantidad, escalas) {
-  if (cantidad < 1) return escalas[0];
-  return escalas.find((e) => cantidad >= e.min && (e.max === null || cantidad <= e.max)) || escalas[0];
-}
-
 function calcular() {
-  const l = lineaActual();
-  const t = telaActual();
   const c = cintaActual();
   const m = marcajeActual();
   const p = paqueteActual();
-  const ma = mangaActual();
+  const resultado = calcularCotizacion({
+    linea: lineaActual(),
+    tela: telaActual(),
+    cinta: c,
+    marcaje: m,
+    paquete: p,
+    manga: mangaActual(),
+    extras: catalogo.extras,
+    escalasDescuento: catalogo.escalasDescuento,
+    cantidades: estado.tallas,
+    cantidadMangasLogo: Object.values(estado.ubicacionesManga).filter(Boolean).length,
+    logoPechoAdicional: estado.ubicacion2 === 'pecho_der',
+    conGorro: estado.conGorro,
+    aplicarIva: estado.aplicarIva,
+    ivaPorcentaje: catalogo.empresa.ivaPorcentaje,
+    nombreCinta: nombreCintaConfigurada(c),
+    ubicacionesLogo: ubicacionesLogoTexto(),
+    nombresMangasLogo: ubicacionesMangaActivas().map((ubicacion) => ubicacion.nombre).join(' + '),
+    nombreLogoPecho: ubicacion2Actual() ? ubicacion2Actual().nombre : ''
+  });
 
-  const filas = [];
-  const incluidos = [];
-
-  const cantidadMangasLogo = Object.values(estado.ubicacionesManga).filter(Boolean).length;
-  const costoLogoPecho = m && estado.ubicacion2 === 'pecho_der' ? 200 : 0;
-  const costoLogoMangas = !m ? 0 : cantidadMangasLogo === 2 ? 300 : cantidadMangasLogo === 1 ? 200 : 0;
-  const costoExtraLogo = costoLogoPecho + costoLogoMangas;
-
-  const costoGorro = estado.conGorro ? 300 : 0;
-
-  const precioUnitario = p.precio + t.extra + ma.extra + c.extra + costoExtraLogo + costoGorro;
-  filas.push({ k: `Paquete: ${p.nombre}`, v: crc(p.precio) });
-  filas.push({ k: `Tela (${t.nombre})`, v: etiquetaExtra(t.extra) });
-  if (c.extra > 0) filas.push({ k: `Adicional cinta reflectiva (${nombreCintaConfigurada(c)})`, v: '+' + crc(c.extra) });
-  if (ma.extra > 0) filas.push({ k: ma.nombre, v: '+' + crc(ma.extra) });
-  if (estado.conGorro) filas.push({ k: 'Gorro / Capucha integrada', v: '+' + crc(costoGorro) });
-  if (costoLogoPecho > 0) filas.push({ k: `Logo adicional (${ubicacion2Actual().nombre})`, v: '+' + crc(costoLogoPecho) });
-  if (costoLogoMangas > 0) {
-    const nombresMangas = ubicacionesMangaActivas().map((ubicacion) => ubicacion.nombre).join(' + ');
-    filas.push({ k: `Logos en mangas (${nombresMangas})`, v: '+' + crc(costoLogoMangas) });
-  }
-  incluidos.push('camisa');
-  if (p.incluye.cinta) incluidos.push(nombreCintaConfigurada(c).toLowerCase());
-  if (p.incluye.logo) incluidos.push(`logo (${ubicacionesLogoTexto().toLowerCase()})`);
-
-  const cantidad = totalPrendas();
-  const escalasDescuento = escalasPara(p);
-  const escala = escalaPara(cantidad, escalasDescuento);
-  const pct = escala.pct;
-
-  const unitarioConDescuento = Math.round(precioUnitario * (1 - pct / 100));
-  const brutoSinDescuento = precioUnitario * cantidad;
-  const subtotal = unitarioConDescuento * cantidad;
-  const ahorro = brutoSinDescuento - subtotal;
-  const iva = estado.aplicarIva ? Math.round(subtotal * catalogo.empresa.ivaPorcentaje / 100) : 0;
-  const total = subtotal + iva;
-
-  return { l, t, c, m, p, ma, filas, incluidos, costoGorro, precioUnitario, cantidad, escalasDescuento, escala, pct, unitarioConDescuento, brutoSinDescuento, subtotal, ahorro, iva, total };
+  return {
+    ...resultado,
+    filas: resultado.filas.map(({ k, valor, tipo }) => ({
+      k,
+      v: tipo === 'precio' ? crc(valor) : etiquetaExtra(valor)
+    }))
+  };
 }
 
 function renderDesglose() {
@@ -760,7 +728,10 @@ function renderDesglose() {
     pista = r.escala.nota ? esc(r.escala.nota) : 'Ya tienes el máximo descuento por volumen.';
   }
 
-  const escalasPaquetes = lineaActual().paquetes.map((paquete) => ({ paquete, escalas: escalasPara(paquete) }));
+  const escalasPaquetes = lineaActual().paquetes.map((paquete) => ({
+    paquete,
+    escalas: escalasPara(paquete, catalogo.escalasDescuento)
+  }));
   const tablaDescuentos = `<div class="tabla-descuentos-contenedor" aria-label="Descuentos por paquete y cantidad">
         <table class="tabla-descuentos">
           <thead><tr><th scope="col">Unidades</th>${escalasPaquetes.map(({ paquete }) => `<th scope="col">${esc(paquete.nombre)}</th>`).join('')}</tr></thead>
@@ -808,9 +779,27 @@ function datosCliente() {
   };
 }
 
+function validarTelefonoCliente() {
+  const input = $('#cliTelefono');
+  const aviso = $('#cliTelefonoAviso');
+  const digitos = input.value.replace(/\D/g, '');
+  const valido = digitos.length === 0 || digitos.length === 8 || (digitos.length === 11 && digitos.startsWith('506'));
+
+  aviso.hidden = valido;
+  if (valido) {
+    input.removeAttribute('aria-invalid');
+  } else {
+    input.setAttribute('aria-invalid', 'true');
+    aviso.textContent = 'Usa 8 dígitos de Costa Rica; también se acepta el prefijo +506. El envío no se bloqueará.';
+  }
+  return valido;
+}
+
 function numeroCotizacion(fecha = new Date()) {
   const dos = (n) => String(n).padStart(2, '0');
-  return `COT-${fecha.getFullYear()}${dos(fecha.getMonth() + 1)}${dos(fecha.getDate())}-${dos(fecha.getHours())}${dos(fecha.getMinutes())}`;
+  const caracteres = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const sufijo = Array.from({ length: 3 }, () => caracteres[Math.floor(Math.random() * caracteres.length)]).join('');
+  return `COT-${fecha.getFullYear()}${dos(fecha.getMonth() + 1)}${dos(fecha.getDate())}-${dos(fecha.getHours())}${dos(fecha.getMinutes())}-${sufijo}`;
 }
 
 const fechaLarga = (fecha = new Date()) =>
@@ -871,9 +860,12 @@ function armarMensaje(r, cot, fecha) {
   L.push(`• Precio unitario con descuento: ${crc(r.unitarioConDescuento)}`);
   L.push(`• Subtotal: ${crc(r.subtotal)}`);
   if (estado.aplicarIva) L.push(`• IVA (${catalogo.empresa.ivaPorcentaje}%): ${crc(r.iva)}`);
+  else L.push('• Precios sin IVA.');
   L.push(`• *TOTAL: ${crc(r.total)}*`);
 
   if (cli.notas) { L.push(''); L.push(`*Observaciones:* ${cli.notas}`); }
+  L.push('');
+  L.push('_Las imágenes de frente y espalda se envían aparte._');
   L.push('');
   L.push(`_Cotización estimada, válida por ${catalogo.empresa.validezDias} días._`);
   return L.join('\n');
@@ -915,7 +907,7 @@ async function rasterizarVistaParaHoja(vista, uid) {
   return canvas.toDataURL('image/png');
 }
 
-async function descargarImagenMontaje() {
+async function crearImagenMontaje() {
   const [frente, espalda] = await Promise.all([
     cargarVistaComoImagen('front', 'share-front'),
     cargarVistaComoImagen('back', 'share-back')
@@ -936,16 +928,38 @@ async function descargarImagenMontaje() {
   context.drawImage(frente, 10, 55, 480, 628);
   context.drawImage(espalda, 510, 55, 480, 628);
 
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error('No se pudo codificar el montaje como imagen PNG.'));
+    }, 'image/png');
+  });
+}
+
+function descargarImagenMontaje(blob) {
+  const url = URL.createObjectURL(blob);
   const downloadLink = document.createElement('a');
-  downloadLink.href = canvas.toDataURL('image/png');
+  downloadLink.href = url;
   downloadLink.download = `montaje-uniforme-${estado.linea}.png`;
   document.body.appendChild(downloadLink);
   downloadLink.click();
   document.body.removeChild(downloadLink);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function enviarWhatsApp() {
+function abrirWhatsApp(url) {
+  const enlace = document.createElement('a');
+  enlace.href = url;
+  enlace.target = '_blank';
+  enlace.rel = 'noopener noreferrer';
+  document.body.appendChild(enlace);
+  enlace.click();
+  document.body.removeChild(enlace);
+}
+
+async function enviarWhatsApp() {
   if (!validarPedido()) return;
+  validarTelefonoCliente();
 
   const numero = String(catalogo.empresa.telefonoWhatsApp).replace(/\D/g, '');
   if (numero.length < 8) {
@@ -957,21 +971,35 @@ function enviarWhatsApp() {
   const fecha = new Date();
   const mensaje = armarMensaje(r, numeroCotizacion(fecha), fecha);
   const url = `https://api.whatsapp.com/send?phone=${numero}&text=${encodeURIComponent(mensaje)}`;
+  const nombreArchivo = `montaje-uniforme-${estado.linea}.png`;
+  const puedeCompartirArchivo = typeof navigator.share === 'function' &&
+    typeof navigator.canShare === 'function' &&
+    typeof File === 'function' &&
+    navigator.canShare({ files: [new File([], nombreArchivo, { type: 'image/png' })] });
 
-  const enlace = document.createElement('a');
-  enlace.href = url;
-  enlace.target = '_blank';
-  enlace.rel = 'noopener noreferrer';
-  document.body.appendChild(enlace);
-  enlace.click();
-  document.body.removeChild(enlace);
+  if (!puedeCompartirArchivo) abrirWhatsApp(url);
 
-  descargarImagenMontaje().then(() => {
+  try {
+    const blob = await crearImagenMontaje();
+    if (puedeCompartirArchivo) {
+      const archivo = new File([blob], nombreArchivo, { type: 'image/png' });
+      try {
+        await navigator.share({ files: [archivo], text: mensaje });
+        mostrarAviso('El mensaje y el montaje están listos para compartir.', 'ok');
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        console.error('No se pudo compartir el montaje:', error);
+        mostrarAviso('No se pudo compartir el montaje. Inténtalo de nuevo.', 'error');
+      }
+      return;
+    }
+
+    descargarImagenMontaje(blob);
     mostrarAviso('¡Imagen con frente y espalda descargada! Adjúntala en el chat de WhatsApp que se abrió.', 'ok');
-  }).catch((err) => {
-    console.error('No se pudo generar la vista previa de frente y espalda:', err);
+  } catch (error) {
+    console.error('No se pudo generar la vista previa de frente y espalda:', error);
     mostrarAviso('No se pudo generar la imagen de frente y espalda. Adjunta una vista previa manualmente.', 'error');
-  });
+  }
 }
 
 async function construirHoja() {
@@ -991,6 +1019,7 @@ async function construirHoja() {
       <div>
         <h1>${esc(e.nombre.split(' ')[0])} <span>${esc(e.nombre.split(' ').slice(1).join(' '))}</span></h1>
         <p>${esc(e.eslogan)}</p>
+        <p>${esc(e.correo)}</p>
       </div>
       <div class="hoja-meta">
         <strong>COTIZACIÓN</strong><br>N.º ${numeroCotizacion(fecha)}<br>${fechaLarga(fecha)}
@@ -1035,7 +1064,7 @@ async function construirHoja() {
         <tr><th>Descuento por volumen (${formatoPorcentaje(r.pct)}%)</th><td class="num">${r.ahorro ? '−' + crc(r.ahorro) : '₡0'}</td></tr>
         <tr><th>Precio unitario con descuento</th><td class="num">${crc(r.unitarioConDescuento)}</td></tr>
         <tr><th>Subtotal</th><td class="num">${crc(r.subtotal)}</td></tr>
-        ${estado.aplicarIva ? `<tr><th>IVA (${e.ivaPorcentaje}%)</th><td class="num">${crc(r.iva)}</td></tr>` : ''}
+        ${estado.aplicarIva ? `<tr><th>IVA (${e.ivaPorcentaje}%)</th><td class="num">${crc(r.iva)}</td></tr>` : '<tr><th>Impuestos</th><td>Precios sin IVA</td></tr>'}
         <tr class="hoja-total"><td>TOTAL GENERAL</td><td class="num">${crc(r.total)}</td></tr>
       </table>
     </div>
@@ -1077,6 +1106,7 @@ function cambiarTalla(talla, valor, normalizar = false) {
 const URL_REMOCION_FONDO = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm';
 const URL_REMOCION_FONDO_RESPALDO = 'https://esm.sh/@imgly/background-removal@1.4.5';
 let promesaRemovedorFondo = null;
+let avisoPrimeraCargaIAConfirmado = false;
 
 function cargarRemovedorFondo() {
   if (!promesaRemovedorFondo) {
@@ -1110,6 +1140,40 @@ function leerDataUrl(blob) {
     };
     lector.onerror = () => reject(lector.error || new Error('No se pudo leer la imagen.'));
     lector.readAsDataURL(blob);
+  });
+}
+
+function redimensionarLogo(blob) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    const imagen = new Image();
+    imagen.onload = () => {
+      URL.revokeObjectURL(url);
+      try {
+        const anchoOriginal = imagen.naturalWidth;
+        const altoOriginal = imagen.naturalHeight;
+        if (!anchoOriginal || !altoOriginal) throw new Error('La imagen no tiene dimensiones válidas.');
+
+        const escala = Math.min(1, 800 / Math.max(anchoOriginal, altoOriginal));
+        const ancho = Math.max(1, Math.round(anchoOriginal * escala));
+        const alto = Math.max(1, Math.round(altoOriginal * escala));
+        const canvas = document.createElement('canvas');
+        canvas.width = ancho;
+        canvas.height = alto;
+        const contexto = canvas.getContext('2d');
+        if (!contexto) throw new Error('No se pudo crear el contexto para redimensionar el logo.');
+
+        contexto.drawImage(imagen, 0, 0, ancho, alto);
+        resolve(canvas.toDataURL('image/png'));
+      } catch (error) {
+        reject(error);
+      }
+    };
+    imagen.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('No se pudo leer la imagen para redimensionar el logo.'));
+    };
+    imagen.src = url;
   });
 }
 
@@ -1177,20 +1241,21 @@ function quitarFondoCanvas(dataUrlOriginal, tolerancia) {
 
 function actualizarVistaPreviaLogo(zona) {
   const previa = document.querySelector(`[data-logo-preview-zona="${zona}"]`);
-  if (previa && estado.logos[zona]) previa.src = estado.logos[zona];
+  if (previa && estado.zonas[zona].imagen) previa.src = estado.zonas[zona].imagen;
 }
 
 async function aplicarProcesoLogo(zona) {
-  const original = estado.logosOriginales[zona];
+  const zonaEstado = estado.zonas[zona];
+  const original = zonaEstado.original;
   if (!original) return false;
 
-  const version = ++estado.versionProcesoLogo[zona];
-  const imagen = estado.quitarFondoLogo[zona]
-    ? await quitarFondoCanvas(original, estado.toleranciaFondoLogo[zona])
+  const version = ++zonaEstado.version;
+  const imagen = zonaEstado.quitarFondo
+    ? await quitarFondoCanvas(original, zonaEstado.tolerancia)
     : original;
-  if (version !== estado.versionProcesoLogo[zona]) return false;
+  if (version !== zonaEstado.version) return false;
 
-  estado.logos = { ...estado.logos, [zona]: imagen };
+  zonaEstado.imagen = imagen;
   estado.revisionLogos += 1;
   actualizarVisor();
   actualizarVistaPreviaLogo(zona);
@@ -1209,13 +1274,13 @@ async function procesarLogo(zona, archivo) {
     return;
   }
 
-  estado.cargaLogo[zona] = 'Cargando imagen…';
+  estado.zonas[zona].carga = 'Cargando imagen…';
   renderCargadoresLogos();
 
   try {
-    const original = await leerDataUrl(archivo);
-    estado.logosOriginales = { ...estado.logosOriginales, [zona]: original };
-    estado.logos = { ...estado.logos, [zona]: null };
+    const original = await redimensionarLogo(archivo);
+    estado.zonas[zona].original = original;
+    estado.zonas[zona].imagen = null;
     estado.revisionLogos += 1;
     actualizarVisor();
     await aplicarProcesoLogo(zona);
@@ -1223,34 +1288,41 @@ async function procesarLogo(zona, archivo) {
   } catch (error) {
     reportarErrorLogo(zona, error, 'No se pudo cargar o limpiar el logo. Inténtalo de nuevo.');
   } finally {
-    estado.cargaLogo[zona] = '';
+    estado.zonas[zona].carga = '';
     renderCargadoresLogos();
   }
 }
 
 async function procesarLogoConIA(zona) {
-  const original = estado.logosOriginales[zona];
-  if (!original || !estado.quitarFondoLogo[zona]) return;
+  const zonaEstado = estado.zonas[zona];
+  const original = zonaEstado.original;
+  if (!original || !zonaEstado.quitarFondo) return;
 
-  const version = ++estado.versionProcesoLogo[zona];
-  estado.cargaLogo[zona] = 'Eliminando fondo con IA…';
+  if (!avisoPrimeraCargaIAConfirmado) {
+    const continuar = window.confirm('La primera vez, el quitafondos con IA descarga un modelo grande y requiere conexión a internet. ¿Desea continuar?');
+    if (!continuar) return;
+    avisoPrimeraCargaIAConfirmado = true;
+  }
+
+  const version = ++zonaEstado.version;
+  zonaEstado.carga = 'Eliminando fondo con IA…';
   renderCargadoresLogos();
   try {
     const removeBackground = await cargarRemovedorFondo();
     const imagen = await removeBackground(original, { output: { format: 'image/png' } });
     const imagenBase64 = await leerDataUrl(imagen);
-    if (version !== estado.versionProcesoLogo[zona]) return;
+    if (version !== zonaEstado.version) return;
 
-    estado.logos = { ...estado.logos, [zona]: imagenBase64 };
+    zonaEstado.imagen = imagenBase64;
     estado.revisionLogos += 1;
     actualizarVisor();
     actualizarVistaPreviaLogo(zona);
   } catch (error) {
-    if (version === estado.versionProcesoLogo[zona]) {
+    if (version === zonaEstado.version) {
       reportarErrorLogo(zona, error, 'No se pudo aplicar el quitafondos con IA. Verifica tu conexión e inténtalo de nuevo.');
     }
   } finally {
-    estado.cargaLogo[zona] = '';
+    zonaEstado.carga = '';
     renderCargadoresLogos();
   }
 }
@@ -1336,16 +1408,16 @@ function manejarClic(ev) {
       actualizarVisor();
       break;
     case 'quitar-logo':
-      if (!Object.prototype.hasOwnProperty.call(estado.logos, el.dataset.zona)) return;
-      estado.versionProcesoLogo[el.dataset.zona] += 1;
-      estado.logos = { ...estado.logos, [el.dataset.zona]: null };
-      estado.logosOriginales = { ...estado.logosOriginales, [el.dataset.zona]: null };
+      if (!Object.prototype.hasOwnProperty.call(estado.zonas, el.dataset.zona)) return;
+      estado.zonas[el.dataset.zona].version += 1;
+      estado.zonas[el.dataset.zona].imagen = null;
+      estado.zonas[el.dataset.zona].original = null;
       estado.revisionLogos += 1;
       renderCargadoresLogos();
       actualizarVisor();
       return;
     case 'quitar-fondo-ia':
-      if (!Object.prototype.hasOwnProperty.call(estado.logosOriginales, el.dataset.zona)) return;
+      if (!Object.prototype.hasOwnProperty.call(estado.zonas, el.dataset.zona)) return;
       procesarLogoConIA(el.dataset.zona);
       return;
     case 'vista':
@@ -1377,13 +1449,18 @@ function manejarClic(ev) {
 }
 
 function manejarInput(ev) {
+  if (ev.target.id === 'cliTelefono') {
+    validarTelefonoCliente();
+    return;
+  }
+
   const controlTolerancia = ev.target.closest('[data-tolerancia-zona]');
   if (controlTolerancia) {
     if (ev.type === 'input') {
       const zona = controlTolerancia.dataset.toleranciaZona;
       const tolerancia = Number(controlTolerancia.value);
-      if (Object.prototype.hasOwnProperty.call(estado.toleranciaFondoLogo, zona) && Number.isFinite(tolerancia)) {
-        estado.toleranciaFondoLogo[zona] = tolerancia;
+      if (Object.prototype.hasOwnProperty.call(estado.zonas, zona) && Number.isFinite(tolerancia)) {
+        estado.zonas[zona].tolerancia = tolerancia;
         const salida = document.querySelector(`[data-tolerancia-valor="${zona}"]`);
         if (salida) salida.textContent = String(tolerancia);
         aplicarProcesoLogo(zona).catch((error) => {
@@ -1398,10 +1475,10 @@ function manejarInput(ev) {
     const switchFondo = ev.target.closest('[data-quitar-fondo-zona]');
     if (switchFondo) {
       const zona = switchFondo.dataset.quitarFondoZona;
-      if (Object.prototype.hasOwnProperty.call(estado.quitarFondoLogo, zona)) {
-        estado.quitarFondoLogo[zona] = switchFondo.checked;
+      if (Object.prototype.hasOwnProperty.call(estado.zonas, zona)) {
+        estado.zonas[zona].quitarFondo = switchFondo.checked;
         renderCargadoresLogos();
-        if (estado.logosOriginales[zona]) {
+        if (estado.zonas[zona].original) {
           aplicarProcesoLogo(zona)
             .then(() => renderCargadoresLogos())
             .catch((error) => {
@@ -1418,7 +1495,7 @@ function manejarInput(ev) {
       const archivo = inputLogo.files && inputLogo.files[0];
       const zona = inputLogo.dataset.logoZona;
       inputLogo.value = '';
-      if (archivo && Object.prototype.hasOwnProperty.call(estado.logos, zona)) {
+      if (archivo && Object.prototype.hasOwnProperty.call(estado.zonas, zona)) {
         procesarLogo(zona, archivo);
       }
       return;
@@ -1503,6 +1580,14 @@ async function iniciar() {
   $('#empresaNombre').textContent = catalogo.empresa.nombre;
   $('#empresaEslogan').textContent = catalogo.empresa.eslogan;
   $('#empresaTelefono').textContent = catalogo.empresa.telefonoVisible;
+  $('#empresaCorreo').textContent = catalogo.empresa.correo;
+  $('#empresaCorreo').href = `mailto:${catalogo.empresa.correo}`;
+  $('#precioGorro').textContent = `(+${crc(catalogo.extras.gorro)})`;
+  $('#precioLogoUnaManga').textContent = crc(catalogo.extras.logoUnaManga);
+  $('#precioLogoAmbasMangas').textContent = crc(catalogo.extras.logoAmbasMangas);
+  $('#etiquetaLogoMangaIzq').textContent = `Manga izquierda (+${crc(catalogo.extras.logoUnaManga)})`;
+  $('#etiquetaLogoMangaDer').textContent = `Manga derecha (+${crc(catalogo.extras.logoUnaManga)})`;
+  $('#etiquetaLogoAmbasMangas').textContent = `Ambas mangas (+${crc(catalogo.extras.logoAmbasMangas)})`;
   const textoGorro = textosConfiguracion.interfaz && textosConfiguracion.interfaz.gorro;
   if (typeof textoGorro === 'string') $('#textoGorro').textContent = textoGorro;
   $('#anioActual').textContent = new Date().getFullYear();
