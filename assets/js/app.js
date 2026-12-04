@@ -5,8 +5,8 @@
 
 import { calcularCotizacion, escalasPara } from './calculo.mjs?v=7';
 
-const RUTA_CATALOGO = './productos.json';
-const RUTA_TEXTOS = './textos.json';
+const RUTA_CATALOGO = './data/productos.json';
+const RUTA_TEXTOS = './data/textos.json';
 
 let catalogo = null;
 let textosConfiguracion = {};

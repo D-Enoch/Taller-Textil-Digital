@@ -12,8 +12,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="tailwind.css?v=9">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="./assets/css/tailwind.css?v=9">
+  <link rel="stylesheet" href="./assets/css/styles.css?v=8">
 </head>
 
 <body class="pb-24 lg:pb-0">
@@ -47,7 +47,7 @@
 
   <div id="errorCatalogo" hidden class="max-w-3xl mx-auto m-6 p-5 card border-l-8 border-red-600">
     <h2 class="titulo-industrial text-xl font-bold text-red-700">No se pudo cargar la configuración</h2>
-    <p class="text-sm mt-2">Los archivos <code>productos.json</code> y <code>textos.json</code> deben estar junto a <code>index.html</code>.</p>
+    <p class="text-sm mt-2">Los archivos <code>productos.json</code> y <code>textos.json</code> deben estar en la carpeta <code>data</code>.</p>
   </div>
 
   <main id="app" class="max-w-7xl mx-auto px-4 py-6">
@@ -246,6 +246,6 @@
   <div id="aviso" role="status" aria-live="polite"></div>
   <div id="hojaCotizacion" aria-hidden="true"></div>
 
-  <script type="module" src="app.js?v=8"></script>
+  <script type="module" src="./assets/js/app.js?v=8"></script>
 </body>
 </html>
