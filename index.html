@@ -12,13 +12,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="tailwind.css?v=8">
+  <link rel="stylesheet" href="tailwind.css?v=9">
   <link rel="stylesheet" href="styles.css?v=8">
 </head>
 
 <body class="pb-24 lg:pb-0">
   <header class="bg-pizarra-800 text-white">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 py-4 grid grid-cols-1 min-[761px]:grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-4">
       <div class="flex items-center gap-3 min-w-0">
         <span class="flex-none w-11 h-11 rounded-lg bg-seguridad flex items-center justify-center" aria-hidden="true">
           <svg viewBox="0 0 100 100" class="w-7 h-7"><path d="M30 22l14-6q6 12 12 0l14 6 16 22-12 6-6-14v46H32V36l-6 14-12-6z" fill="#1e293b"/></svg>
@@ -28,12 +28,12 @@
           <p id="empresaEslogan" class="text-xs text-slate-300 truncate">Ropa de trabajo y seguridad industrial</p>
         </div>
       </div>
-      <nav class="flex flex-none items-center gap-1.5" aria-label="Secciones del taller">
-        <a href="./index.html" aria-current="page" class="rounded-lg bg-seguridad px-2.5 py-2 text-xs sm:text-sm font-bold text-pizarra-900">Cotizador</a>
-        <a href="./muestrario.html" class="rounded-lg border border-slate-500 px-2.5 py-2 text-xs sm:text-sm font-bold text-white hover:border-seguridad hover:text-seguridad">Muestrario</a>
-        <a href="./TTD-T.html" class="rounded-lg border border-slate-500 px-2.5 py-2 text-xs sm:text-sm font-bold text-white hover:border-seguridad hover:text-seguridad">TTD-T</a>
+      <nav class="flex items-center gap-2 min-[761px]:justify-self-end" aria-label="Secciones del taller">
+        <a href="./index.html" aria-current="page" class="flex h-[38px] w-[88px] items-center justify-center rounded-lg bg-seguridad text-[13px] font-bold text-pizarra-900">Cotizador</a>
+        <a href="./muestrario.html" class="flex h-[38px] w-[88px] items-center justify-center rounded-lg border border-slate-500 text-[13px] font-bold text-white hover:border-seguridad hover:text-seguridad">TTD-M</a>
+        <a href="./TTD-T.html" class="flex h-[38px] w-[88px] items-center justify-center rounded-lg border border-slate-500 text-[13px] font-bold text-white hover:border-seguridad hover:text-seguridad">TTD-T</a>
       </nav>
-      <p class="hidden xl:block text-sm text-slate-300">Atención a empresas: <strong id="empresaTelefono" class="text-seguridad">—</strong></p>
+      <p class="col-span-2 hidden justify-self-end text-sm text-slate-300 xl:block">Atención a empresas: <strong id="empresaTelefono" class="text-seguridad">—</strong></p>
     </div>
     <div class="franja-seguridad" aria-hidden="true"></div>
   </header>

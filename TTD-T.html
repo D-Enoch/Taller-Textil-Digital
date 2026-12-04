@@ -53,12 +53,11 @@
     .topbar {
       background: linear-gradient(180deg, #131c31 0%, #0f172a 100%);
       border-bottom: 1px solid var(--border-subtle);
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
+      padding: 16px max(16px, calc((100vw - 1280px) / 2 + 16px));
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 16px;
       position: sticky;
       top: 0;
       z-index: 40;
@@ -68,11 +67,13 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      grid-column: 1;
+      grid-row: 1;
     }
 
     .brand-badge {
-      width: 38px;
-      height: 38px;
+      width: 44px;
+      height: 44px;
       border-radius: var(--radius-md);
       background: linear-gradient(135deg, #0284c7, #2563eb);
       display: flex;
@@ -108,6 +109,27 @@
       border: 1px solid var(--border-subtle);
       gap: 4px;
       flex-wrap: wrap;
+      grid-column: 1;
+      grid-row: 2;
+      justify-self: start;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+    }
+
+    .site-nav a {
+      min-width: 88px;
+      height: 38px;
+      justify-content: center;
+      line-height: 20px;
+      padding: 0 12px;
+      font-size: 13px;
     }
 
     .tab-btn {
@@ -147,12 +169,16 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: end;
     }
 
     .btn {
       border: 1px solid var(--border-subtle);
       background: var(--bg-card);
       color: var(--text-primary);
+      text-decoration: none;
       padding: 8px 13px;
       border-radius: var(--radius-sm);
       font-size: 12px;
@@ -187,6 +213,40 @@
 
     .btn-accent:hover {
       background: #0369a1;
+    }
+
+    .site-nav a[aria-current="page"] {
+      background: var(--accent-blue-dark);
+      border-color: var(--border-focus);
+      color: #ffffff;
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .brand,
+      .site-nav,
+      .view-tabs,
+      .topbar-actions {
+        grid-column: 1;
+        justify-self: start;
+      }
+
+      .site-nav {
+        grid-row: 2;
+        flex-wrap: wrap;
+        justify-self: start;
+      }
+
+      .view-tabs {
+        grid-row: 3;
+      }
+
+      .topbar-actions {
+        grid-row: 4;
+      }
     }
 
     /* CONTENEDOR PRINCIPAL: 2 COLUMNAS (LIENZO + INSPECTOR) */
@@ -767,6 +827,12 @@
       <button class="tab-btn" id="tab-fullwall" onclick="switchView('fullwall')">
         Pared Completa <span class="tab-dim">(300×200 cm)</span>
       </button>
+    </nav>
+
+    <nav class="site-nav" aria-label="Secciones del taller">
+      <a class="btn" href="./index.html">Cotizador</a>
+      <a class="btn" href="./muestrario.html">TTD-M</a>
+      <a class="btn" href="./TTD-T.html" aria-current="page">TTD-T</a>
     </nav>
 
     <div class="topbar-actions">
