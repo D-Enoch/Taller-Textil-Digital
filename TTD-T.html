@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TTD-Toldos</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230284c7'/%3E%3Cpath d='M10 26h44l-5-13H15z' fill='%23fff'/%3E%3Cpath d='M10 26c0 5 7 5 7 0 0 5 7 5 7 0 0 5 7 5 7 0 0 5 7 5 7 0 0 5 7 5 7 0' fill='none' stroke='%23fbbf24' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M15 33v18h34V33' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    /* ==========================================================================
+       SISTEMA DE DISEÑO CAD / TALLER DE IMPRESIÓN (100% CSS NATIVO AUTOCONTENIDO)
+       ========================================================================== */
+    :root {
+      --bg-app: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --bg-card-hover: #263349;
+      --bg-input: #0f172a;
+      --border-subtle: #334155;
+      --border-focus: #38bdf8;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-blue: #38bdf8;
+      --accent-blue-dark: #0284c7;
+      --accent-amber: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-rose: #f87171;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* BARRA SUPERIOR DE NAVEGACIÓN */
+    .topbar {
+      background: linear-gradient(180deg, #131c31 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .brand-title p {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    /* PESTAÑAS DE VISTAS */
+    .view-tabs {
+      display: flex;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-blue-dark);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+    }
+
+    .tab-dim {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.85;
+    }
+
+    /* BOTONES DE ACCIÓN EN TOPBAR */
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: #475569;
+    }
+
+    .btn-primary {
+      background: #059669;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #047857;
+    }
+
+    .btn-accent {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .btn-accent:hover {
+      background: #0369a1;
+    }
+
+    /* CONTENEDOR PRINCIPAL: 2 COLUMNAS (LIENZO + INSPECTOR) */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 410px;
+      flex: 1;
+      min-height: calc(100vh - 64px);
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ÁREA IZQUIERDA: LIENZO TÉCNICO SVG */
+    .canvas-column {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: radial-gradient(circle at top center, #131e36 0%, #0b1120 75%);
+      overflow-y: auto;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+    }
+
+    .canvas-view-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggles-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .toggle-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-check input {
+      accent-color: var(--accent-blue);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    /* CONTENEDOR DEL SVG A ESCALA 1:1 */
+    .svg-stage {
+      background-color: #f1f5f9;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 12px rgba(15, 23, 42, 0.15), 0 10px 25px rgba(0, 0, 0, 0.35);
+      position: relative;
+      min-height: 430px;
+    }
+
+    #cad-svg {
+      width: 100%;
+      max-width: 860px;
+      height: auto;
+      display: block;
+      user-select: none;
+      touch-action: none;
+      filter: drop-shadow(0 8px 16px rgba(15, 23, 42, 0.18));
+    }
+
+    .draggable-element {
+      cursor: grab;
+    }
+
+    .draggable-element:active {
+      cursor: grabbing;
+    }
+
+    /* FICHA TÉCNICA INFERIOR EN TIEMPO REAL */
+    .spec-sheet {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .spec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .spec-header h2 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .spec-header span {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .spec-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent-emerald);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .spec-card-title {
+      font-weight: 700;
+      color: var(--accent-blue);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+    }
+
+    .spec-card-dim {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--accent-emerald);
+      margin-bottom: 3px;
+    }
+
+    .spec-card-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    /* PANEL DERECHO: INSPECTOR DE CONTROLES */
+    .inspector-column {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border-subtle);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      max-height: calc(100vh - 64px);
+    }
+
+    @media (max-width: 1080px) {
+      .inspector-column {
+        max-height: none;
+        border-left: none;
+        border-top: 1px solid var(--border-subtle);
+      }
+    }
+
+    .panel-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      padding-bottom: 8px;
+    }
+
+    .panel-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-blue { background: var(--accent-blue); }
+    .dot-amber { background: var(--accent-amber); }
+    .dot-emerald { background: var(--accent-emerald); }
+    .dot-rose { background: var(--accent-rose); }
+
+    /* SELECTOR DE COLOR DE LONA */
+    .color-swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .swatch-btn {
+      height: 30px;
+      border-radius: var(--radius-sm);
+      border: 2px solid transparent;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 700;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .swatch-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .swatch-btn.active {
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.3);
+    }
+
+    /* GESTOR DE LOGOS SUBIDOS */
+    .upload-zone {
+      border: 1.5px dashed #475569;
+      background: var(--bg-input);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      display: block;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--accent-blue);
+      background: #131c31;
+    }
+
+    .upload-zone strong {
+      display: block;
+      font-size: 12px;
+      color: var(--accent-blue);
+      margin-bottom: 2px;
+    }
+
+    .upload-zone span {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .logo-library {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .logo-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+    }
+
+    .logo-chip-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .logo-thumb {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      background: repeating-conic-gradient(#334155 0% 25%, #1e293b 0% 50%) 50% / 8px 8px;
+      border-radius: 4px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .logo-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-primary);
+    }
+
+    .logo-ratio {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    /* CONTROLES DE FORMULARIO Y SLIDERS */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .field-value {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    select.cad-select {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    select.cad-select:focus {
+      border-color: var(--accent-blue);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+
+    .template-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .tpl-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .tpl-btn:hover {
+      border-color: #64748b;
+      color: var(--text-primary);
+    }
+
+    .tpl-btn.active {
+      background: rgba(2, 132, 199, 0.22);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .tpl-btn span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent-amber);
+      margin-top: 2px;
+    }
+
+    /* CAJA DESTACADA DE MEDIDA EXACTA */
+    .exact-readout {
+      background: var(--bg-input);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .exact-readout-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .exact-readout-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent-emerald);
+    }
+
+    /* ALERTA ZONA BLOQUEADA 70 CM */
+    .blocked-banner {
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      font-size: 11px;
+      color: #fecaca;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    /* MÓDULOS DEL FALDÓN LATERAL */
+    .valance-module-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .valance-module-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-amber);
+    }
+
+    .mini-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* NOTIFICACIÓN TOAST */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent-blue);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ESTILOS DE IMPRESIÓN */
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      body { background:white; color:black; }
+      .canvas-toolbar, .toast { display:none !important; }
+      .svg-stage { min-height:0; padding:0; break-inside:avoid; }
+      #cad-svg { max-height:125mm; filter:none; }
+      .spec-card { break-inside:avoid; }
+      .spec-card-meta, .spec-header span { color:#334155; }
+      .topbar, .inspector-column { display: none !important; }
+      .workspace { display: block; }
+      .canvas-column { background: #fff; padding: 0; }
+      .svg-stage { border: 1px solid #cbd5e1; box-shadow: none; }
+      .spec-sheet { background: #fff; color: #000; border: 1px solid #94a3b8; }
+      .spec-card { background: #f8fafc; color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">1:1</div>
+      <div class="brand-title">
+        <h1>TTD-Toldos</h1>
+        <p>Escala real 1 unidad SVG = 1.0 cm • Proporción bloqueada</p>
+      </div>
+    </div>
+
+    <nav class="view-tabs" aria-label="Vistas del toldo">
+      <button class="tab-btn active" id="tab-canopy" onclick="switchView('canopy')">
+        Techo y Faldón <span class="tab-dim">(300×200 cm)</span>
+      </button>
+      <button class="tab-btn" id="tab-fullwall" onclick="switchView('fullwall')">
+        Pared Completa <span class="tab-dim">(300×200 cm)</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="btn btn-accent" onclick="exportPNG()">
+        🖼️ Descargar PNG
+      </button>
+      <button class="btn" onclick="window.print()">
+        🖨️ Imprimir / Guardar PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- ESPACIO DE TRABAJO -->
+  <main class="workspace">
+
+    <!-- COLUMNA IZQUIERDA: PLANO VECTORIAL Y FICHA -->
+    <section class="canvas-column">
+      <div class="canvas-toolbar">
+        <div class="canvas-view-label">
+          <span class="dot dot-blue"></span>
+          <span id="view-subtitle">Vista Frontal: Techo Triangular (300×180 cm) + Faldón Lateral (300×20 cm)</span>
+        </div>
+
+        <div class="toggles-group">
+          <label class="toggle-check">
+            <input type="checkbox" id="chk-dims" checked onchange="render()" />
+            <span>Cotas (cm)</span>
+          </label>
+          <label class="toggle-check">
+            <input type="checkbox" id="chk-guides" checked onchange="render()" />
+            <span>Templates Máx</span>
+          </label>
+          <label class="toggle-check">
+            <input type="checkbox" id="chk-grid" checked onchange="render()" />
+            <span>Cuadrícula 10/50 cm</span>
+          </label>
+          <label class="toggle-check">
+            <input type="checkbox" id="chk-labels" checked onchange="render()" />
+            <span>Etiquetas en Logo</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- LIENZO SVG ESCALA 1:1 (viewBox abarca cotas exteriores alrededor de 0..300 x 0..200) -->
+      <div class="svg-stage">
+        <svg id="cad-svg" viewBox="-34 -18 368 248" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Cuadrícula fina cada 10 cm -->
+            <pattern id="grid-10cm" width="10" height="10" patternUnits="userSpaceOnUse">
+              <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.35" />
+            </pattern>
+            <!-- Cuadrícula maestra cada 50 cm -->
+            <pattern id="grid-50cm" width="50" height="50" patternUnits="userSpaceOnUse">
+              <rect width="50" height="50" fill="url(#grid-10cm)" />
+              <path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="0.75" />
+            </pattern>
+            <!-- Patrón rayado diagonal para franja no estampable de 70 cm en pared -->
+            <pattern id="blocked-hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+              <rect width="8" height="8" fill="rgba(15, 23, 42, 0.42)" />
+              <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(248, 113, 113, 0.65)" stroke-width="3" />
+            </pattern>
+
+            <!-- ClipPaths estrictos -->
+            <clipPath id="clip-roof">
+              <polygon points="150,0 0,180 300,180" />
+            </clipPath>
+            <clipPath id="clip-valance">
+              <rect x="0" y="180" width="300" height="20" />
+            </clipPath>
+            <clipPath id="clip-fullwall-safe">
+              <rect x="0" y="0" width="300" height="130" />
+            </clipPath>
+          </defs>
+          <g id="cad-scene"></g>
+        </svg>
+      </div>
+
+      <!-- FICHA TÉCNICA DE PRODUCCIÓN -->
+      <div class="spec-sheet">
+        <div class="spec-header">
+          <div>
+            <h2>📐 Medidas Exactas de Estampado (Proporción Real Bloqueada)</h2>
+            <span>Arrastra los logos directamente sobre el plano o usa los deslizadores de precisión</span>
+          </div>
+          <button class="btn" onclick="copyWhatsAppSummary()">Copiar Texto</button>
+        </div>
+        <div class="spec-grid" id="spec-grid"></div>
+      </div>
+    </section>
+
+    <!-- COLUMNA DERECHA: INSPECTOR DE HERRAMIENTAS -->
+    <aside class="inspector-column">
+
+      <!-- 1. COLOR DE LONA -->
+      <div class="panel-box">
+        <div class="panel-box-header">
+          <div class="panel-box-title"><span class="dot dot-blue"></span> Color de Lona del Toldo</div>
+          <span id="color-label" class="field-value" style="font-size:11px;">Azul Rey</span>
+        </div>
+        <div class="color-swatches">
+          <button class="swatch-btn active" style="background:#123985; color:#fff;" onclick="setCanopyColor('#123985', 'Azul Rey', this)">Azul Rey</button>
+          <button class="swatch-btn" style="background:#f8fafc; color:#0f172a; border-color:#cbd5e1;" onclick="setCanopyColor('#f8fafc', 'Blanco', this)">Blanco</button>
+          <button class="swatch-btn" style="background:#1e293b; color:#fff;" onclick="setCanopyColor('#1e293b', 'Negro', this)">Negro</button>
+          <button class="swatch-btn" style="background:#b91c1c; color:#fff;" onclick="setCanopyColor('#b91c1c', 'Rojo', this)">Rojo</button>
+          <button class="swatch-btn" style="background:#475569; color:#fff;" onclick="setCanopyColor('#475569', 'Gris', this)">Gris</button>
+          <button class="swatch-btn" style="background:#15803d; color:#fff;" onclick="setCanopyColor('#15803d', 'Verde', this)">Verde</button>
+          <button class="swatch-btn" style="background:#eab308; color:#0f172a;" onclick="setCanopyColor('#eab308', 'Amarillo', this)">Amarillo</button>
+          <label class="swatch-btn" style="background:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4); color:#fff; display:flex; align-items:center; justify-content:center;" title="Color personalizado">
+            HEX
+            <input type="color" value="#123985" onchange="setCanopyColor(this.value, 'Personalizado', null)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 2. BIBLIOTECA DE LOGOS -->
+      <div class="panel-box">
+        <div class="panel-box-header">
+          <div class="panel-box-title"><span class="dot dot-emerald"></span> Logos Cargados (Aspect Ratio Fijo)</div>
+          <button class="mini-btn" onclick="addSampleLogo()" style="padding:3px 8px; font-size:10px;">+ Logo Muestra</button>
+        </div>
+
+        <label class="upload-zone">
+          <strong>⬆️ Subir Logo(s) (PNG, JPG, SVG, WebP)</strong>
+          <span>Se conserva su proporción exacta sin deformarse</span>
+          <input type="file" accept="image/*" multiple onchange="handleLogoUpload(event)" class="hidden" />
+        </label>
+
+        <div class="logo-library" id="logo-library"></div>
+      </div>
+
+      <!-- 3A. CONTROLES PARA VISTA: TECHO Y FALDÓN -->
+      <div id="controls-canopy" style="display:flex; flex-direction:column; gap:14px;">
+
+        <!-- TECHO TRIANGULAR -->
+        <div class="panel-box">
+          <div class="panel-box-header">
+            <div class="panel-box-title"><span class="dot dot-amber"></span> Techo Triangular (300×180 cm)</div>
+            <label class="toggle-check">
+              <input type="checkbox" id="roof-enabled" checked onchange="state.roof.enabled = this.checked; render();" />
+              <span>Activo</span>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row"><span>Logo en Techo</span></div>
+            <select id="roof-logo-select" class="cad-select" onchange="state.roof.logoId = this.value; render();"></select>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row"><span>Template Máximo Permitido</span></div>
+            <div class="exact-readout">Marco único máximo <strong>75 × 55 cm</strong></div>
+          </div>
+
+          <div class="exact-readout">
+            <span class="exact-readout-label">Medida Real Impresión:</span>
+            <span class="exact-readout-val" id="roof-exact-readout">75.0 × 55.0 cm</span>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span>Escala dentro del Template</span>
+              <span class="field-value" id="roof-scale-val">100%</span>
+            </div>
+            <input type="range" id="roof-scale" min="10" max="100" value="100" oninput="state.roof.scale = +this.value; render();" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span>Posición Vertical Y (desde punta = 0 cm)</span>
+              <span class="field-value" id="roof-y-val">112.0 cm</span>
+            </div>
+            <input type="range" id="roof-y" min="20" max="160" value="112" oninput="state.roof.centerY = +this.value; render();" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span>Desplazamiento Horizontal X (tope triangular)</span>
+              <span class="field-value" id="roof-x-val">150.0 cm</span>
+            </div>
+            <input type="range" id="roof-x" min="50" max="250" value="150" oninput="state.roof.centerX = +this.value; render();" />
+          </div>
+
+          <div class="mini-btn-row">
+            <button class="mini-btn" onclick="state.roof.centerX = 150; render();">Centrar X (150 cm)</button>
+            <button class="mini-btn" onclick="state.roof.centerX = 150; state.roof.centerY = 112; render();">Posición Óptima</button>
+          </div>
+        </div>
+
+        <!-- FALDÓN / LATERAL INFERIOR (300x20 CM) -->
+        <div class="panel-box">
+          <div class="panel-box-header">
+            <div class="panel-box-title"><span class="dot dot-blue"></span> Faldón / Lateral (300×20 cm)</div>
+            <label class="toggle-check">
+              <input type="checkbox" id="valance-enabled" checked onchange="state.valance.enabled = this.checked; render();" />
+              <span>Activo</span>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span>Alto Útil de Costura (máx 20 cm)</span>
+              <span class="field-value" id="valance-h-val">15 cm</span>
+            </div>
+            <input type="range" id="valance-h" min="12" max="18" value="15" oninput="state.valance.maxH = +this.value; render();" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row"><span>Distribuir logos en el lateral</span></div>
+<select id="valance-logo" class="cad-select" aria-label="Logo para distribuir"></select>
+<button class="mini-btn" onclick="applyValancePreset('three90')">3 logos de 90 cm</button>
+<div style="display:flex;gap:6px"><input id="count30" type="number" min="1" max="9" value="4" style="width:60px" aria-label="Cantidad de logos"><button class="mini-btn" onclick="applyValancePreset('count30')">Logos de 30 cm</button></div>
+<button class="mini-btn" onclick="applyValancePreset('full')">1 logo en toda la cinta</button>
+<div class="template-grid"><button class="mini-btn" onclick="addValance(30)">+ 30 cm</button><button class="mini-btn" onclick="addValance(60)">+ 60 cm</button><button class="mini-btn" onclick="addValance(90)">+ 90 cm</button><button class="mini-btn" onclick="addValance(296)">+ 296 cm</button></div>
+<button class="mini-btn" onclick="spreadValance()">Repartir parejo</button>
+          </div>
+
+          <div id="valance-modules-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+
+      <!-- 3B. CONTROLES PARA VISTAS DE PARED (COMPLETA 300x200 Y MEDIA 300x100) -->
+      <div id="controls-wall" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="panel-box">
+          <div class="panel-box-header">
+            <div class="panel-box-title" id="wall-box-title"><span class="dot dot-emerald"></span> Pared Completa (300×200 cm)</div>
+            <label class="toggle-check">
+              <input type="checkbox" id="wall-enabled" checked onchange="toggleWallEnabled(this.checked)" />
+              <span>Activo</span>
+            </label>
+          </div>
+
+          <div id="wall-blocked-banner" class="blocked-banner">
+            <span style="font-size:14px;">⛔</span>
+            <div>
+              <strong>Franja inferior de 70 cm no estampable</strong><br />
+              Área útil superior: <strong>300 × 130 cm</strong> (Y: 0 a 130 cm). El tope impide bajar de Y = 130 cm.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row"><span>Logo en Pared</span></div>
+            <select id="wall-logo-select" class="cad-select" onchange="updateWallLogo(this.value)"></select>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row"><span>Template Máximo Permitido</span></div>
+            <div class="exact-readout">Marco único máximo <strong>75 × 55 cm</strong></div>
+          </div>
+
+          <div class="exact-readout">
+            <span class="exact-readout-label">Medida Real Impresión:</span>
+            <span class="exact-readout-val" id="wall-exact-readout">75.0 × 55.0 cm</span>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span>Escala dentro del Template</span>
+              <span class="field-value" id="wall-scale-val">100%</span>
+            </div>
+            <input type="range" id="wall-scale" min="10" max="100" value="100" oninput="updateWallParam('scale', +this.value)" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span>Deslizar Horizontal X (0–300 cm)</span>
+              <span class="field-value" id="wall-x-val">150.0 cm</span>
+            </div>
+            <input type="range" id="wall-x" min="10" max="290" value="150" oninput="updateWallParam('x', +this.value)" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span id="wall-y-label">Deslizar Vertical Y (0–130 cm)</span>
+              <span class="field-value" id="wall-y-val">65.0 cm</span>
+            </div>
+            <input type="range" id="wall-y" min="10" max="120" value="65" oninput="updateWallParam('y', +this.value)" />
+          </div>
+
+          <div class="mini-btn-row">
+            <button class="mini-btn" onclick="updateWallParam('x', 150)">Centrar X (150 cm)</button>
+            <button class="mini-btn" onclick="centerWallAll()">Centrar en Área Útil</button>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <div id="toast" class="toast">Mensaje</div>
+
+  <script>
+    /* ==========================================================================
+       ESTADO CENTRAL DE LA APLICACIÓN (ESCALA 1:1 -> 1 UNIDAD SVG = 1.0 CM)
+       ========================================================================== */
+    const state = {
+      view: 'canopy', // 'canopy' | 'fullwall'
+      canopyColor: '#123985',
+      canopyColorName: 'Azul Rey',
+      logos: [],
+      roof: {
+        enabled: true,
+        logoId: null,
+        maxW: 75,
+        maxH: 55,
+        scale: 100,
+        centerX: 150,
+        centerY: 112
+      },
+      valance: {
+        enabled: true,
+        maxH: 15,
+        items: [
+          { id: 'v1', label: 'Módulo Izquierdo', logoId: null, maxW: 30, scale: 100, centerX: 35 },
+          { id: 'v2', label: 'Módulo Central',   logoId: null, maxW: 90, scale: 100, centerX: 150 },
+          { id: 'v3', label: 'Módulo Derecho',   logoId: null, maxW: 30, scale: 100, centerX: 265 }
+        ]
+      },
+      fullwall: {
+        enabled: true,
+        logoId: null,
+        maxW: 75,
+        maxH: 55,
+        scale: 100,
+        centerX: 150,
+        centerY: 65 // Centro del área útil superior (0..130 cm)
+      }
+    };
+
+    /* ==========================================================================
+       INICIALIZACIÓN Y LOGO DE MUESTRA VECTORIAL
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      createInitialSampleLogo();
+      setupCanvasDragging();
+      render();
+    });
+
+    function createInitialSampleLogo() {
+      const svgSample = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="500" height="220" viewBox="0 0 500 220">
+          <rect x="6" y="6" width="488" height="208" rx="26" fill="#ffffff" stroke="#0f172a" stroke-width="10"/>
+          <polygon points="65,165 115,55 165,165" fill="#0284c7"/>
+          <polygon points="105,165 145,82 185,165" fill="#f59e0b"/>
+          <text x="205" y="108" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="44" fill="#0f172a">TU MARCA</text>
+          <text x="207" y="152" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="24" letter-spacing="3" fill="#0284c7">EVENTOS &amp; PROMO</text>
+        </svg>
+      `.trim();
+      const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgSample);
+      registerLogo('Logo Muestra (500×220)', dataUrl, 500, 220, true);
+    }
+
+    function addSampleLogo() {
+      const badgeSvg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="320" height="360" viewBox="0 0 320 360">
+          <circle cx="160" cy="180" r="150" fill="#fbbf24" stroke="#0f172a" stroke-width="12"/>
+          <circle cx="160" cy="180" r="126" fill="#0f172a"/>
+          <text x="160" y="168" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="48" fill="#ffffff">EXPO</text>
+          <text x="160" y="218" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="34" fill="#38bdf8">2026</text>
+        </svg>
+      `.trim();
+      const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(badgeSvg);
+      registerLogo('Emblema Vertical (320×360)', dataUrl, 320, 360, false);
+      showToast('Emblema vertical agregado a la biblioteca');
+    }
+
+    function registerLogo(name, src, natW, natH, assignToAll = false) {
+      const id = 'logo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const ratio = natW / natH;
+      state.logos.push({ id, name, src, natW, natH, ratio });
+
+      if (assignToAll || state.logos.length === 1) {
+        state.roof.logoId = id;
+        state.fullwall.logoId = id;
+        state.valance.items.forEach(item => item.logoId = id);
+      } else {
+        // Asignar automáticamente a la vista activa
+        if (state.view === 'canopy') state.roof.logoId = id;
+        if (state.view === 'fullwall') state.fullwall.logoId = id;
+      }
+
+      refreshLogoUI();
+      render();
+    }
+
+    function handleLogoUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const w = img.naturalWidth || 400;
+            const h = img.naturalHeight || 200;
+            registerLogo(file.name, e.target.result, w, h, false);
+            showToast(`Logo "${file.name}" cargado (${w}×${h} px)`);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function deleteLogo(id) {
+      state.logos = state.logos.filter(l => l.id !== id);
+      const fallback = state.logos[0]?.id || null;
+      if (state.roof.logoId === id) state.roof.logoId = fallback;
+      if (state.fullwall.logoId === id) state.fullwall.logoId = fallback;
+      state.valance.items.forEach(item => {
+        if (item.logoId === id) item.logoId = fallback;
+      });
+      refreshLogoUI();
+      render();
+    }
+
+    function refreshLogoUI() {
+      const lib = document.getElementById('logo-library');
+      if (!state.logos.length) {
+        lib.innerHTML = `<div style="font-size:11px; color:var(--text-muted); text-align:center; padding:8px;">No hay logos cargados. Sube una imagen arriba.</div>`;
+      } else {
+        lib.innerHTML = state.logos.map(l => `
+          <div class="logo-chip">
+            <div class="logo-chip-info">
+              <img src="${l.src}" class="logo-thumb" alt="${l.name}" />
+              <div style="min-width:0;">
+                <div class="logo-name" title="${l.name}">${l.name}</div>
+                <div class="logo-ratio">${l.natW}×${l.natH}px • Ratio ${l.ratio.toFixed(2)}:1</div>
+              </div>
+            </div>
+            <button class="mini-btn" onclick="deleteLogo('${l.id}')" style="padding:3px 7px; color:#f87171;" title="Eliminar">✕</button>
+          </div>
+        `).join('');
+      }
+
+      const optionsHTML = state.logos.length
+        ? state.logos.map(l => `<option value="${l.id}">${l.name} (${l.ratio.toFixed(2)}:1)</option>`).join('')
+        : `<option value="">-- Sin logo --</option>`;
+
+      const roofSel = document.getElementById('roof-logo-select');
+      roofSel.innerHTML = optionsHTML;
+      if (state.roof.logoId) roofSel.value = state.roof.logoId;
+
+      const wallSel = document.getElementById('wall-logo-select');
+      const wObj = state.fullwall;
+      wallSel.innerHTML = optionsHTML;
+      if (wObj.logoId) wallSel.value = wObj.logoId;
+    }
+
+    /* ==========================================================================
+       CÁLCULO DE DIMENSIONES REALES MANTENIENDO ASPECT RATIO BLOQUEADO
+       ========================================================================== */
+    function fitLogoInBox(logo, maxW, maxH, scalePercent) {
+      const factor = Math.max(10, Math.min(100, scalePercent)) / 100;
+      if (!logo) {
+        return { w: maxW * factor, h: maxH * factor };
+      }
+      const ratio = logo.ratio; // naturalWidth / naturalHeight
+      let w = maxW;
+      let h = w / ratio;
+      if (h > maxH) {
+        h = maxH;
+        w = h * ratio;
+      }
+      return {
+        w: w * factor,
+        h: h * factor
+      };
+    }
+
+    /* ==========================================================================
+       NAVEGACIÓN Y CONTROLES DE ESTADO
+       ========================================================================== */
+    function switchView(viewName) {
+      if (viewName !== 'canopy' && viewName !== 'fullwall') return;
+      state.view = viewName;
+
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('tab-' + viewName).classList.add('active');
+
+      const controlsCanopy = document.getElementById('controls-canopy');
+      const controlsWall = document.getElementById('controls-wall');
+      const subtitle = document.getElementById('view-subtitle');
+
+      if (viewName === 'canopy') {
+        controlsCanopy.classList.remove('hidden');
+        controlsWall.classList.add('hidden');
+        subtitle.textContent = 'Vista Frontal: Techo Triangular (300×180 cm) + Faldón Lateral (300×20 cm)';
+      } else {
+        controlsCanopy.classList.add('hidden');
+        controlsWall.classList.remove('hidden');
+        subtitle.textContent = 'Pared Completa (300×200 cm) — Área útil superior 300×130 cm | Franja base 70 cm bloqueada';
+
+        document.getElementById('wall-box-title').innerHTML = `
+          <span class="dot dot-emerald"></span>
+          Pared Completa (300×200 cm)
+        `;
+        document.getElementById('wall-blocked-banner').classList.remove('hidden');
+        document.getElementById('wall-y-label').textContent = 'Deslizar Vertical Y (0–130 cm)';
+
+        const wObj = state.fullwall;
+        document.getElementById('wall-enabled').checked = wObj.enabled;
+        refreshLogoUI();
+      }
+
+      render();
+    }
+
+    function setCanopyColor(hex, name, btnEl) {
+      state.canopyColor = hex;
+      state.canopyColorName = name;
+      document.getElementById('color-label').textContent = name;
+      document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      render();
+    }
+
+    function setRoofTemplate(w, h) {
+      state.roof.maxW = w;
+      state.roof.maxH = h;
+      render();
+    }
+
+    function toggleWallEnabled(enabled) {
+      const wObj = state.fullwall;
+      wObj.enabled = enabled;
+      render();
+    }
+
+    function updateWallLogo(logoId) {
+      const wObj = state.fullwall;
+      wObj.logoId = logoId || null;
+      render();
+    }
+
+    function setWallTemplate(w, h) {
+      const wObj = state.fullwall;
+      wObj.maxW = w;
+      wObj.maxH = h;
+      render();
+    }
+
+    function updateWallParam(key, val) {
+      const wObj = state.fullwall;
+      if (key === 'scale') wObj.scale = val;
+      if (key === 'x') wObj.centerX = val;
+      if (key === 'y') wObj.centerY = val;
+      render();
+    }
+
+    function centerWallAll() {
+      const wObj = state.fullwall;
+      wObj.centerX = 150;
+      wObj.centerY = 65;
+      render();
+    }
+
+    /* ==========================================================================
+       FALDÓN / LATERAL (300×20 CM): PRESETS Y MÓDULOS DESLIZABLES
+       ========================================================================== */
+    function chosenValanceLogo(){return document.getElementById('valance-logo').value || state.logos[0]?.id || null;}
+    function applyValancePreset(preset) {
+      const n = preset === 'three90' ? 3 : preset === 'count30' ? Math.max(1,Math.min(9,Math.floor(+document.getElementById('count30').value)||1)) : 1;
+      const w = preset === 'three90' ? 90 : preset === 'count30' ? 30 : 296;
+      const logoId = chosenValanceLogo();
+      if (!logoId) return showToast('Sube un logo primero');
+      state.valance.enabled = true; document.getElementById('valance-enabled').checked = true;
+      state.valance.items = Array.from({length:n},(_,i)=>({id:'v'+i,label:'Logo '+(i+1),logoId,maxW:w,scale:100,centerX:300*(i+.5)/n}));
+      render();
+    }
+    function addValance(w){
+      const logoId=chosenValanceLogo(); if(!logoId)return showToast('Sube un logo primero');
+      state.valance.items.push({id:'v'+Date.now(),label:'Logo '+(state.valance.items.length+1),logoId,maxW:w,scale:100,centerX:150});
+      spreadValance();
+    }
+    function spreadValance(){
+      const items=state.valance.items; const widths=items.map(m=>fitLogoInBox(state.logos.find(l=>l.id===m.logoId),m.maxW,state.valance.maxH,m.scale).w);
+      const free=296-widths.reduce((a,b)=>a+b,0); if(free<0){render();return showToast('No caben todos: reduce la escala o quita un logo');}
+      const gap=free/(items.length+1); let x=2+gap; items.forEach((m,i)=>{m.centerX=x+widths[i]/2;x+=widths[i]+gap;});render();
+    }
+    function removeValance(id){state.valance.items=state.valance.items.filter(m=>m.id!==id);render();}
+
+    function updateValanceModule(id, field, value) {
+      const mod = state.valance.items.find(m => m.id === id);
+      if (!mod) return;
+      mod[field] = field === 'logoId' ? value : parseFloat(value);
+      render();
+    }
+
+    function renderValanceControlsUI() {
+      const container = document.getElementById('valance-modules-list');
+      const picker=document.getElementById('valance-logo'); const old=picker.value;
+      picker.replaceChildren(...state.logos.map(l=>new Option(l.name,l.id))); if(state.logos.some(l=>l.id===old))picker.value=old;
+      document.getElementById('valance-h-val').textContent = state.valance.maxH + ' cm';
+
+      if (container.contains(document.activeElement) && document.activeElement.type === "range") { const el=document.activeElement; const card=el.closest(".valance-module-card"); const mod=state.valance.items[Array.from(container.children).indexOf(card)]; if(mod){ const d=fitLogoInBox(state.logos.find(l=>l.id===mod.logoId),mod.maxW,state.valance.maxH,mod.scale); card.querySelector(".valance-module-top span:last-child").textContent=`${d.w.toFixed(1)}×${d.h.toFixed(1)} cm`; el.previousElementSibling.querySelector(".field-value").textContent=el.max==="100"?mod.scale+"%":mod.centerX.toFixed(1)+" cm"; } return; }
+      container.innerHTML = state.valance.items.map(mod => {
+        const logo = state.logos.find(l => l.id === mod.logoId);
+        const dims = fitLogoInBox(logo, mod.maxW, state.valance.maxH, mod.scale);
+        const margin = 2;
+        const minX = margin + dims.w / 2;
+        const maxX = 300 - margin - dims.w / 2;
+        const clampedX = minX >= maxX ? 150 : Math.max(minX, Math.min(maxX, mod.centerX));
+
+        const logoOpts = state.logos.map(l =>
+          `<option value="${l.id}" ${l.id === mod.logoId ? 'selected' : ''}>${l.name}</option>`
+        ).join('');
+
+        return `
+          <div class="valance-module-card">
+            <div class="valance-module-top">
+              <button class="mini-btn" onclick="removeValance('${mod.id}')">Quitar</button><span>${mod.label} (Máx ${mod.maxW}×${state.valance.maxH} cm)</span>
+              <span style="color:var(--accent-emerald); font-family:var(--font-mono);">${dims.w.toFixed(1)}×${dims.h.toFixed(1)} cm</span>
+            </div>
+
+            <select class="cad-select" style="padding:5px 8px; font-size:11px;" onchange="updateValanceModule('${mod.id}', 'logoId', this.value)">
+              ${logoOpts || '<option value="">-- Sin logo --</option>'}
+            </select>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <span>Deslizar Lateral X (tope estricto 0–300 cm)</span>
+                <span class="field-value">${clampedX.toFixed(1)} cm</span>
+              </div>
+              <input type="range" min="${Math.ceil(minX)}" max="${Math.floor(maxX)}" value="${Math.round(clampedX)}"
+                     onchange="this.blur(); render()" oninput="updateValanceModule('${mod.id}', 'centerX', this.value)" />
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <span>Escala dentro del módulo</span>
+                <span class="field-value">${mod.scale}%</span>
+              </div>
+              <input type="range" min="10" max="100" value="${mod.scale}"
+                     onchange="this.blur(); render()" oninput="updateValanceModule('${mod.id}', 'scale', this.value)" />
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       MATEMÁTICA DE TOPES TRIANGULARES PARA EL TECHO (300 CM BASE × 180 CM ALTO)
+       ========================================================================== */
+    function getRoofClampedState() {
+      const logo = state.logos.find(l => l.id === state.roof.logoId);
+      const dims = fitLogoInBox(logo, state.roof.maxW, state.roof.maxH, state.roof.scale);
+
+      // En el triángulo con vértice superior en (150, 0) y base en y = 180 (ancho 300):
+      // A una altura yTop (borde superior del logo), el ancho disponible del triángulo es:
+      // availableWidth(yTop) = 300 * (yTop / 180)
+      // Para que el logo quepa con un margen interno de 4 cm por lado:
+      const sidePad = 4;
+      const bottomPad = 4;
+      const minTopY = Math.min(165, ((dims.w + sidePad * 2) * 180) / 300);
+      const minCenterY = minTopY + dims.h / 2;
+      const maxCenterY = 180 - bottomPad - dims.h / 2;
+
+      const centerY = minCenterY >= maxCenterY
+        ? (minCenterY + maxCenterY) / 2
+        : Math.max(minCenterY, Math.min(maxCenterY, state.roof.centerY));
+
+      const topY = centerY - dims.h / 2;
+      const halfSpanAtTopY = (150 * topY) / 180 - sidePad;
+      const minCenterX = 150 - Math.max(0, halfSpanAtTopY - dims.w / 2);
+      const maxCenterX = 150 + Math.max(0, halfSpanAtTopY - dims.w / 2);
+
+      const centerX = minCenterX >= maxCenterX
+        ? 150
+        : Math.max(minCenterX, Math.min(maxCenterX, state.roof.centerX));
+
+      state.roof.centerX = centerX;
+      state.roof.centerY = centerY;
+
+      return { logo, dims, centerX, centerY, minCenterX, maxCenterX, minCenterY, maxCenterY };
+    }
+
+    /* ==========================================================================
+       RENDERIZADO PRINCIPAL DEL PLANO VECTORIAL SVG (ESCALA 1:1)
+       ========================================================================== */
+    function render() {
+      const scene = document.getElementById('cad-scene');
+      const showDims = document.getElementById('chk-dims').checked;
+      const showGuides = document.getElementById('chk-guides').checked;
+      const showGrid = document.getElementById('chk-grid').checked;
+      const showLabels = document.getElementById('chk-labels').checked;
+
+      const isLightCanopy = isColorLight(state.canopyColor);
+      const outlineStroke = isLightCanopy ? '#334155' : '#0f172a';
+      const summaryCards = [];
+      let svg = '';
+
+      if (state.view === 'canopy') {
+        // 1. TECHO TRIANGULAR (300×180 CM) + FALDÓN INFERIOR (300×20 CM)
+        const valanceShade = shiftColor(state.canopyColor, -14);
+
+        svg += `
+          <!-- Techo Triangular 300x180 cm -->
+          <polygon points="150,0 0,180 300,180" fill="${state.canopyColor}" stroke="${outlineStroke}" stroke-width="1.3" />
+          ${showGrid ? `<polygon points="150,0 0,180 300,180" fill="url(#grid-50cm)" />` : ''}
+          <line x1="150" y1="0" x2="150" y2="180" stroke="rgba(255,255,255,0.22)" stroke-width="0.6" stroke-dasharray="3,3" />
+
+          <!-- Faldón / Lateral 300x20 cm -->
+          <rect x="0" y="180" width="300" height="20" fill="${valanceShade}" stroke="${outlineStroke}" stroke-width="1.3" />
+          ${showGrid ? `<rect x="0" y="180" width="300" height="20" fill="url(#grid-10cm)" />` : ''}
+        `;
+
+        // RENDER LOGO DEL TECHO
+        if (state.roof.enabled) {
+          const r = getRoofClampedState();
+          const rx = r.centerX - r.dims.w / 2;
+          const ry = r.centerY - r.dims.h / 2;
+
+          // Actualizar sliders y lecturas
+          const ySlider = document.getElementById('roof-y');
+          const xSlider = document.getElementById('roof-x');
+          ySlider.min = Math.ceil(r.minCenterY);
+          ySlider.max = Math.floor(r.maxCenterY);
+          ySlider.value = Math.round(r.centerY);
+
+          xSlider.min = Math.ceil(r.minCenterX);
+          xSlider.max = Math.floor(r.maxCenterX);
+          xSlider.value = Math.round(r.centerX);
+
+          document.getElementById('roof-scale-val').textContent = state.roof.scale + '%';
+          document.getElementById('roof-y-val').textContent = r.centerY.toFixed(1) + ' cm';
+          document.getElementById('roof-x-val').textContent = r.centerX.toFixed(1) + ' cm';
+          document.getElementById('roof-exact-readout').textContent = `${r.dims.w.toFixed(1)} × ${r.dims.h.toFixed(1)} cm`;
+
+          svg += `<g clip-path="url(#clip-roof)">`;
+
+          if (showGuides) {
+            const gx = r.centerX - state.roof.maxW / 2;
+            const gy = r.centerY - state.roof.maxH / 2;
+            svg += `
+              <!-- Caja Template Activa -->
+              <rect x="${gx}" y="${gy}" width="${state.roof.maxW}" height="${state.roof.maxH}"
+                    fill="rgba(251, 191, 36, 0.14)" stroke="#fbbf24" stroke-width="0.9" stroke-dasharray="3,2" />
+              <text x="${r.centerX}" y="${gy - 2}" text-anchor="middle" font-family="var(--font-mono)" font-size="4.6" font-weight="700" fill="#fef08a">
+                Máx Template: ${state.roof.maxW}×${state.roof.maxH} cm
+              </text>
+            `;
+          }
+
+          if (r.logo) {
+            svg += `
+              <g class="draggable-element" data-drag-type="roof">
+                <rect x="${rx}" y="${ry}" width="${r.dims.w}" height="${r.dims.h}" fill="transparent" stroke="${showGuides ? '#34d399' : 'transparent'}" stroke-width="0.8" />
+                <image href="${r.logo.src}" x="${rx}" y="${ry}" width="${r.dims.w}" height="${r.dims.h}" preserveAspectRatio="none" />
+                ${showLabels ? `
+                  <rect x="${r.centerX - 27}" y="${ry + r.dims.h + 1.5}" width="54" height="6.5" rx="1.5" fill="rgba(15,23,42,0.9)" />
+                  <text x="${r.centerX}" y="${ry + r.dims.h + 6}" text-anchor="middle" font-family="var(--font-mono)" font-size="4.4" font-weight="700" fill="#34d399">
+                    ${r.dims.w.toFixed(1)} × ${r.dims.h.toFixed(1)} cm
+                  </text>
+                ` : ''}
+              </g>
+            `;
+            summaryCards.push({
+              zone: 'Techo Triangular (300×180 cm)',
+              dim: `${r.dims.w.toFixed(1)} × ${r.dims.h.toFixed(1)} cm`,
+              meta: `${r.logo.name} • Template ${state.roof.maxW}×${state.roof.maxH} cm • Centro X=${r.centerX.toFixed(1)} cm, Y=${r.centerY.toFixed(1)} cm`
+            });
+          }
+          svg += `</g>`;
+        }
+
+        // RENDER MÓDULOS DEL FALDÓN (300×20 CM)
+        renderValanceControlsUI();
+        if (state.valance.enabled) {
+          svg += `<g clip-path="url(#clip-valance)">`;
+
+          if (showGuides) {
+            const safeTop = 180 + (20 - state.valance.maxH) / 2;
+            svg += `
+              <rect x="2" y="${safeTop}" width="296" height="${state.valance.maxH}"
+                    fill="none" stroke="rgba(251, 191, 36, 0.55)" stroke-width="0.6" stroke-dasharray="2,2" />
+            `;
+          }
+
+          state.valance.items.forEach((mod, idx) => {
+            const logo = state.logos.find(l => l.id === mod.logoId);
+            const dims = fitLogoInBox(logo, mod.maxW, state.valance.maxH, mod.scale);
+            const margin = 2;
+            const minX = margin + dims.w / 2;
+            const maxX = 300 - margin - dims.w / 2;
+            mod.centerX = minX >= maxX ? 150 : Math.max(minX, Math.min(maxX, mod.centerX));
+
+            const mx = mod.centerX - dims.w / 2;
+            const my = 190 - dims.h / 2;
+
+            if (showGuides) {
+              const gx = mod.centerX - mod.maxW / 2;
+              const gy = 190 - state.valance.maxH / 2;
+              svg += `
+                <rect x="${gx}" y="${gy}" width="${mod.maxW}" height="${state.valance.maxH}"
+                      fill="rgba(251,191,36,0.14)" stroke="#fbbf24" stroke-width="0.6" stroke-dasharray="2,1.5" />
+              `;
+            }
+
+            if (logo) {
+              svg += `
+                <g class="draggable-element" data-drag-type="valance" data-mod-id="${mod.id}">
+                  <rect x="${mx}" y="${my}" width="${dims.w}" height="${dims.h}" fill="transparent" stroke="${showGuides ? '#34d399' : 'transparent'}" stroke-width="0.6" />
+                  <image href="${logo.src}" x="${mx}" y="${my}" width="${dims.w}" height="${dims.h}" preserveAspectRatio="none" />
+                </g>
+              `;
+              summaryCards.push({
+                zone: `Faldón — ${mod.label}`,
+                dim: `${dims.w.toFixed(1)} × ${dims.h.toFixed(1)} cm`,
+                meta: `${logo.name} • Centro X=${mod.centerX.toFixed(1)} cm (Borde izq: ${mx.toFixed(1)} cm)`
+              });
+            }
+          });
+          svg += `</g>`;
+        }
+
+        if (showDims) {
+          svg += renderCanopyDimensions();
+        }
+
+      } else {
+        // 2. VISTA DE PARED COMPLETA (300×200 CON FRANJA 70 CM BLOQUEADA)
+        const wObj = state.fullwall;
+        const wallY = 0;
+        const wallH = 200;
+        const printableMaxY = 130;
+        const clipId = 'clip-fullwall-safe';
+
+        // Silueta superior del techo para referencia espacial
+        svg += `
+          <polygon points="150,-16 0,0 300,0" fill="${shiftColor(state.canopyColor, 12)}" opacity="0.25" stroke="#94a3b8" stroke-width="0.6" stroke-dasharray="3,3" />
+        `;
+
+        // Lona de la pared
+        svg += `
+          <rect x="0" y="${wallY}" width="300" height="${wallH}" fill="${state.canopyColor}" stroke="${outlineStroke}" stroke-width="1.3" />
+          ${showGrid ? `<rect x="0" y="${wallY}" width="300" height="${wallH}" fill="url(#grid-50cm)" />` : ''}
+        `;
+
+        // FRANJA INFERIOR NO ESTAMPABLE DE 70 CM (Y = 130 a 200 cm)
+        svg += `
+          <g>
+            <rect x="0" y="130" width="300" height="70" fill="url(#blocked-hatch)" />
+            <line x1="0" y1="130" x2="300" y2="130" stroke="#f87171" stroke-width="1.3" stroke-dasharray="4,2" />
+            <rect x="74" y="158" width="152" height="14" rx="2.5" fill="rgba(15, 23, 42, 0.9)" stroke="#f87171" stroke-width="0.7" />
+            <text x="150" y="167" text-anchor="middle" font-family="var(--font-mono)" font-size="5.3" font-weight="700" fill="#fca5a5">
+              ZONA NO ESTAMPABLE (70 cm) — BLOQUEADA
+            </text>
+          </g>
+        `;
+
+        if (wObj.enabled) {
+          const logo = state.logos.find(l => l.id === wObj.logoId);
+          const dims = fitLogoInBox(logo, wObj.maxW, wObj.maxH, wObj.scale);
+
+          // Topes matemáticos estrictos
+          const padX = 2;
+          const padTop = 2;
+          const padBot = 1;
+          const minX = padX + dims.w / 2;
+          const maxX = 300 - padX - dims.w / 2;
+          const minY = wallY + padTop + dims.h / 2;
+          const maxY = printableMaxY - padBot - dims.h / 2;
+
+          wObj.centerX = minX >= maxX ? 150 : Math.max(minX, Math.min(maxX, wObj.centerX));
+          wObj.centerY = minY >= maxY ? (minY + maxY) / 2 : Math.max(minY, Math.min(maxY, wObj.centerY));
+
+          // Sincronizar sliders de pared
+          const xSlider = document.getElementById('wall-x');
+          const ySlider = document.getElementById('wall-y');
+          xSlider.min = Math.ceil(minX);
+          xSlider.max = Math.floor(maxX);
+          xSlider.value = Math.round(wObj.centerX);
+
+          ySlider.min = Math.ceil(minY);
+          ySlider.max = Math.floor(maxY);
+          ySlider.value = Math.round(wObj.centerY);
+
+          const wx = wObj.centerX - dims.w / 2;
+          const wy = wObj.centerY - dims.h / 2;
+
+          document.getElementById('wall-scale-val').textContent = wObj.scale + '%';
+          document.getElementById('wall-x-val').textContent = wObj.centerX.toFixed(1) + ' cm';
+          document.getElementById('wall-y-val').textContent = (wObj.centerY - wallY).toFixed(1) + ' cm';
+          document.getElementById('wall-exact-readout').textContent = `${dims.w.toFixed(1)} × ${dims.h.toFixed(1)} cm`;
+
+          svg += `<g clip-path="url(#${clipId})">`;
+
+          if (showGuides) {
+            const gx = wObj.centerX - wObj.maxW / 2;
+            const gy = wObj.centerY - wObj.maxH / 2;
+            svg += `
+              <rect x="${gx}" y="${gy}" width="${wObj.maxW}" height="${wObj.maxH}"
+                    fill="rgba(251, 191, 36, 0.14)" stroke="#fbbf24" stroke-width="0.9" stroke-dasharray="3,2" />
+              <text x="${wObj.centerX}" y="${gy - 2}" text-anchor="middle" font-family="var(--font-mono)" font-size="4.6" font-weight="700" fill="#fef08a">
+                Máx Template: ${wObj.maxW}×${wObj.maxH} cm
+              </text>
+            `;
+          }
+
+          if (logo) {
+            svg += `
+              <g class="draggable-element" data-drag-type="wall">
+                <rect x="${wx}" y="${wy}" width="${dims.w}" height="${dims.h}" fill="transparent" stroke="${showGuides ? '#34d399' : 'transparent'}" stroke-width="0.8" />
+                <image href="${logo.src}" x="${wx}" y="${wy}" width="${dims.w}" height="${dims.h}" preserveAspectRatio="none" />
+                ${showLabels ? `
+                  <rect x="${wObj.centerX - 27}" y="${wy + dims.h + 1.5}" width="54" height="6.5" rx="1.5" fill="rgba(15,23,42,0.9)" />
+                  <text x="${wObj.centerX}" y="${wy + dims.h + 6}" text-anchor="middle" font-family="var(--font-mono)" font-size="4.4" font-weight="700" fill="#34d399">
+                    ${dims.w.toFixed(1)} × ${dims.h.toFixed(1)} cm
+                  </text>
+                ` : ''}
+              </g>
+            `;
+            summaryCards.push({
+              zone: 'Pared Completa (Área útil 300×130 cm)',
+              dim: `${dims.w.toFixed(1)} × ${dims.h.toFixed(1)} cm`,
+              meta: `${logo.name} • Template ${wObj.maxW}×${wObj.maxH} cm • Centro X=${wObj.centerX.toFixed(1)} cm, Y=${(wObj.centerY - wallY).toFixed(1)} cm`
+            });
+          }
+          svg += `</g>`;
+        }
+
+        if (showDims) {
+          svg += renderWallDimensions(wallY, wallH);
+        }
+      }
+
+      scene.innerHTML = svg;
+      renderSpecCards(summaryCards);
+    }
+
+    /* ==========================================================================
+       COTAS TÉCNICAS EN CENTÍMETROS
+       ========================================================================== */
+    function renderCanopyDimensions() {
+      return `
+        <g font-family="var(--font-mono)" font-size="5.2" fill="#1e293b" font-weight="700">
+          <!-- Base Total 300 cm -->
+          <line x1="0" y1="213" x2="300" y2="213" stroke="#334155" stroke-width="0.8" />
+          <line x1="0" y1="208" x2="0" y2="218" stroke="#334155" stroke-width="0.8" />
+          <line x1="300" y1="208" x2="300" y2="218" stroke="#334155" stroke-width="0.8" />
+          <rect x="112" y="207" width="76" height="11" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.6" />
+          <text x="150" y="214.5" text-anchor="middle">ANCHO: 300 cm (3.0 m)</text>
+
+          <!-- Alto Techo 180 cm (Izquierda) -->
+          <line x1="-13" y1="0" x2="-13" y2="180" stroke="#0284c7" stroke-width="0.8" />
+          <line x1="-17" y1="0" x2="-9" y2="0" stroke="#0284c7" stroke-width="0.8" />
+          <line x1="-17" y1="180" x2="-9" y2="180" stroke="#0284c7" stroke-width="0.8" />
+          <text x="-17" y="90" text-anchor="middle" fill="#0369a1" transform="rotate(-90 -17 90)">TECHO: 180 cm</text>
+
+          <!-- Alto Faldón 20 cm (Izquierda) -->
+          <line x1="-13" y1="180" x2="-13" y2="200" stroke="#059669" stroke-width="0.8" />
+          <line x1="-17" y1="200" x2="-9" y2="200" stroke="#059669" stroke-width="0.8" />
+          <text x="-17" y="190" text-anchor="middle" fill="#047857" transform="rotate(-90 -17 190)">20cm</text>
+
+          <!-- Alto Total 200 cm (Derecha) -->
+          <line x1="313" y1="0" x2="313" y2="200" stroke="#334155" stroke-width="0.8" />
+          <line x1="309" y1="0" x2="317" y2="0" stroke="#334155" stroke-width="0.8" />
+          <line x1="309" y1="200" x2="317" y2="200" stroke="#334155" stroke-width="0.8" />
+          <text x="318" y="100" text-anchor="middle" transform="rotate(90 318 100)">ALTO TOTAL: 200 cm</text>
+        </g>
+      `;
+    }
+
+    function renderWallDimensions(wallY, wallH) {
+      return `
+        <g font-family="var(--font-mono)" font-size="5.2" fill="#1e293b" font-weight="700">
+          <!-- Ancho 300 cm -->
+          <line x1="0" y1="213" x2="300" y2="213" stroke="#334155" stroke-width="0.8" />
+          <line x1="0" y1="208" x2="0" y2="218" stroke="#334155" stroke-width="0.8" />
+          <line x1="300" y1="208" x2="300" y2="218" stroke="#334155" stroke-width="0.8" />
+          <rect x="112" y="207" width="76" height="11" rx="2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.6" />
+          <text x="150" y="214.5" text-anchor="middle">ANCHO: 300 cm (3.0 m)</text>
+
+          <!-- Área Útil 130 cm -->
+          <line x1="-13" y1="0" x2="-13" y2="130" stroke="#059669" stroke-width="0.9" />
+          <line x1="-17" y1="0" x2="-9" y2="0" stroke="#059669" stroke-width="0.9" />
+          <line x1="-17" y1="130" x2="-9" y2="130" stroke="#059669" stroke-width="0.9" />
+          <text x="-17" y="65" text-anchor="middle" fill="#047857" transform="rotate(-90 -17 65)">ÚTIL: 130 cm</text>
+
+          <!-- Franja Bloqueada 70 cm -->
+          <line x1="-13" y1="130" x2="-13" y2="200" stroke="#dc2626" stroke-width="0.9" />
+          <line x1="-17" y1="200" x2="-9" y2="200" stroke="#dc2626" stroke-width="0.9" />
+          <text x="-17" y="165" text-anchor="middle" fill="#b91c1c" transform="rotate(-90 -17 165)">BLOQ: 70 cm</text>
+
+          <!-- Alto Total Derecha -->
+          <line x1="313" y1="${wallY}" x2="313" y2="200" stroke="#0284c7" stroke-width="0.8" />
+          <line x1="309" y1="${wallY}" x2="317" y2="${wallY}" stroke="#0284c7" stroke-width="0.8" />
+          <line x1="309" y1="200" x2="317" y2="200" stroke="#0284c7" stroke-width="0.8" />
+          <text x="318" y="${wallY + wallH / 2}" text-anchor="middle" fill="#0369a1" transform="rotate(90 318 ${wallY + wallH / 2})">ALTO: ${wallH} cm</text>
+        </g>
+      `;
+    }
+
+    function renderSpecCards(cards) {
+      const grid = document.getElementById('spec-grid');
+      if (!cards.length) {
+        grid.innerHTML = `<div style="font-size:12px; color:var(--text-secondary);">Activa una zona o selecciona un logo para ver sus medidas exactas en centímetros.</div>`;
+        return;
+      }
+      grid.innerHTML = cards.map(c => `
+        <div class="spec-card">
+          <div class="spec-card-title">${c.zone}</div>
+          <div class="spec-card-dim">${c.dim}</div>
+          <div class="spec-card-meta">${c.meta}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================================================
+       INTERACCIÓN DIRECTA CON MOUSE Y TOUCH SOBRE EL SVG
+       ========================================================================== */
+    function setupCanvasDragging() {
+      const svg = document.getElementById('cad-svg');
+      let dragging = null;
+
+      function clientToSvgCoords(clientX, clientY) {
+        const pt = svg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const ctm = svg.getScreenCTM();
+        if (!ctm) return { x: 0, y: 0 };
+        const transformed = pt.matrixTransform(ctm.inverse());
+        return { x: transformed.x, y: transformed.y };
+      }
+
+      function onPointerDown(e) {
+        const target = e.target.closest('.draggable-element');
+        if (!target) return;
+        e.preventDefault();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const pt = clientToSvgCoords(clientX, clientY);
+        const type = target.getAttribute('data-drag-type');
+        const modId = target.getAttribute('data-mod-id');
+
+        if (type === 'roof') {
+          dragging = { type, startX: pt.x, startY: pt.y, origX: state.roof.centerX, origY: state.roof.centerY };
+        } else if (type === 'valance') {
+          const mod = state.valance.items.find(m => m.id === modId);
+          if (mod) dragging = { type, mod, startX: pt.x, origX: mod.centerX };
+        } else if (type === 'wall') {
+          const wObj = state.fullwall;
+          dragging = { type, wObj, startX: pt.x, startY: pt.y, origX: wObj.centerX, origY: wObj.centerY };
+        }
+      }
+
+      function onPointerMove(e) {
+        if (!dragging) return;
+        e.preventDefault();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const pt = clientToSvgCoords(clientX, clientY);
+        const dx = pt.x - dragging.startX;
+        const dy = pt.y - dragging.startY;
+
+        if (dragging.type === 'roof') {
+          state.roof.centerX = dragging.origX + dx;
+          state.roof.centerY = dragging.origY + dy;
+        } else if (dragging.type === 'valance') {
+          dragging.mod.centerX = dragging.origX + dx;
+        } else if (dragging.type === 'wall') {
+          dragging.wObj.centerX = dragging.origX + dx;
+          dragging.wObj.centerY = dragging.origY + dy;
+        }
+        render();
+      }
+
+      function onPointerUp() {
+        dragging = null;
+      }
+
+      svg.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+
+      svg.addEventListener('touchstart', onPointerDown, { passive: false });
+      window.addEventListener('touchmove', onPointerMove, { passive: false });
+      window.addEventListener('touchend', onPointerUp);
+    }
+
+    /* ==========================================================================
+       EXPORTACIÓN DE PLANO PNG
+       ========================================================================== */
+    function exportPNG() {
+      const svgEl=document.getElementById('cad-svg'); const clone=svgEl.cloneNode(true);
+      const vb=svgEl.viewBox.baseVal; const width=2208, height=Math.round(width*vb.height/vb.width);
+      clone.setAttribute('width',width); clone.setAttribute('height',height);
+      clone.querySelectorAll('[font-family]').forEach(el=>{if(el.getAttribute('font-family').includes('var('))el.setAttribute('font-family','Arial, sans-serif');});
+      const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'}));
+      const img=new Image(); const view=state.view;
+      img.onerror=()=>{URL.revokeObjectURL(url);showToast('No se pudo generar el PNG');};
+      img.onload=()=>{URL.revokeObjectURL(url);try{const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');ctx.fillStyle='#f1f5f9';ctx.fillRect(0,0,width,height);ctx.drawImage(img,0,0,width,height);canvas.toBlob(blob=>{if(!blob)return showToast('No se pudo generar el PNG');const href=URL.createObjectURL(blob);const a=document.createElement('a');a.href=href;a.download=`plano-toldo-${view}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),30000);},'image/png');}catch(e){showToast('Error al exportar PNG');}};img.src=url;
+    }
+
+    /* ==========================================================================
+       UTILIDADES DE COLOR Y NOTIFICACIÓN
+       ========================================================================== */
+    function shiftColor(hex, percent) {
+      const num = parseInt(hex.replace('#', ''), 16);
+      const amt = Math.round(2.55 * percent);
+      const R = Math.max(0, Math.min(255, (num >> 16) + amt));
+      const G = Math.max(0, Math.min(255, ((num >> 8) & 0x00FF) + amt));
+      const B = Math.max(0, Math.min(255, (num & 0x0000FF) + amt));
+      return '#' + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
+    }
+
+    function isColorLight(hex) {
+      const num = parseInt(hex.replace('#', ''), 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return (r * 299 + g * 587 + b * 114) / 1000 > 180;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+  </script>
+</body>
+</html>
