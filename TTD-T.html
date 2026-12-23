@@ -6,6 +6,16 @@
   <title>TTD-Toldos</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230284c7'/%3E%3Cpath d='M10 26h44l-5-13H15z' fill='%23fff'/%3E%3Cpath d='M10 26c0 5 7 5 7 0 0 5 7 5 7 0 0 5 7 5 7 0 0 5 7 5 7 0 0 5 7 5 7 0' fill='none' stroke='%23fbbf24' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M15 33v18h34V33' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: 160ms ease-in both page-leave; }
+    ::view-transition-new(root) { animation: 220ms ease-out both page-enter; }
+    @keyframes page-leave { to { opacity: 0; transform: translateY(-8px); } }
+    @keyframes page-enter { from { opacity: 0; transform: translateY(12px); } }
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-old(root),
+      ::view-transition-new(root) { animation: none; }
+    }
+
     /* ==========================================================================
        SISTEMA DE DISEÑO CAD / TALLER DE IMPRESIÓN (100% CSS NATIVO AUTOCONTENIDO)
        ========================================================================== */
@@ -36,6 +46,11 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
     }
 
     body {
@@ -285,6 +300,49 @@
       border-radius: var(--radius-md);
     }
 
+    .zoom-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .zoom-controls button {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 9px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .zoom-controls button:hover:not(:disabled) {
+      border-color: var(--border-focus);
+      background: var(--bg-card-hover);
+    }
+
+    .zoom-controls button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .zoom-controls output {
+      min-width: 44px;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .zoom-controls button:focus-visible {
+      outline: 2px solid var(--border-focus);
+      outline-offset: 2px;
+    }
+
     .canvas-view-label {
       font-size: 12px;
       font-weight: 700;
@@ -331,14 +389,23 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      justify-content: safe center;
       box-shadow: inset 0 2px 12px rgba(15, 23, 42, 0.15), 0 10px 25px rgba(0, 0, 0, 0.35);
       position: relative;
       min-height: 430px;
+      overflow: auto;
+    }
+
+    #cad-zoom-content {
+      width: 100%;
+      max-width: 860px;
+      flex: none;
+      transition: width 0.2s ease, max-width 0.2s ease;
     }
 
     #cad-svg {
       width: 100%;
-      max-width: 860px;
+      max-width: none;
       height: auto;
       display: block;
       user-select: none;
@@ -764,6 +831,48 @@
       display: none !important;
     }
 
+    .mobile-cad-preview { display: none; }
+    @media (max-width: 767px) {
+      .mobile-cad-preview {
+        position: fixed;
+        z-index: 35;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        left: 12px;
+        display: flex;
+        width: 88px;
+        height: 76px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 5px;
+        border: 1px solid var(--border-focus);
+        border-radius: var(--radius-md);
+        background: var(--bg-panel);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+        color: var(--text-primary);
+        font-size: 10px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: opacity .18s ease, transform .18s ease, visibility .18s;
+      }
+
+      .mobile-cad-preview.is-hidden {
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(8px);
+      }
+
+      .mobile-cad-preview:focus-visible {
+        outline: 3px solid var(--accent-blue);
+        outline-offset: 3px;
+      }
+
+      #mini-cad-canvas { display: grid; width: 100%; height: 54px; place-items: center; }
+      #mini-cad-canvas svg { width: 100%; height: 100%; filter: none; }
+    }
+
     /* NOTIFICACIÓN TOAST */
     .toast {
       position: fixed;
@@ -795,7 +904,10 @@
       * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       body { background:white; color:black; }
       .canvas-toolbar, .toast { display:none !important; }
+      .mobile-cad-preview { display:none !important; }
       .svg-stage { min-height:0; padding:0; break-inside:avoid; }
+      .svg-stage { overflow:visible; }
+      #cad-zoom-content { width:100% !important; max-width:860px !important; }
       #cad-svg { max-height:125mm; filter:none; }
       .spec-card { break-inside:avoid; }
       .spec-card-meta, .spec-header span { color:#334155; }
@@ -830,8 +942,9 @@
     </nav>
 
     <nav class="site-nav" aria-label="Secciones del taller">
-      <a class="btn" href="./index.html">Cotizador</a>
-      <a class="btn" href="./muestrario.html">TTD-M</a>
+      <a class="btn" href="./index.html">Inicio</a>
+      <a class="btn" href="./TTD-C.html">TTD-C</a>
+      <a class="btn" href="./TTD-M.html">TTD-M</a>
       <a class="btn" href="./TTD-T.html" aria-current="page">TTD-T</a>
     </nav>
 
@@ -874,10 +987,18 @@
             <span>Etiquetas en Logo</span>
           </label>
         </div>
+
+        <div class="zoom-controls" role="group" aria-label="Zoom del plano">
+          <button type="button" id="zoom-out" onclick="adjustCanvasZoom(-0.25)" aria-label="Alejar">−</button>
+          <output id="zoom-level" aria-live="polite">100%</output>
+          <button type="button" id="zoom-in" onclick="adjustCanvasZoom(0.25)" aria-label="Acercar">+</button>
+          <button type="button" onclick="resetCanvasZoom()">Restablecer</button>
+        </div>
       </div>
 
       <!-- LIENZO SVG ESCALA 1:1 (viewBox abarca cotas exteriores alrededor de 0..300 x 0..200) -->
       <div class="svg-stage">
+        <div id="cad-zoom-content">
         <svg id="cad-svg" viewBox="-34 -18 368 248" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <!-- Cuadrícula fina cada 10 cm -->
@@ -908,6 +1029,7 @@
           </defs>
           <g id="cad-scene"></g>
         </svg>
+        </div>
       </div>
 
       <!-- FICHA TÉCNICA DE PRODUCCIÓN -->
@@ -937,13 +1059,7 @@
           <button class="swatch-btn" style="background:#f8fafc; color:#0f172a; border-color:#cbd5e1;" onclick="setCanopyColor('#f8fafc', 'Blanco', this)">Blanco</button>
           <button class="swatch-btn" style="background:#1e293b; color:#fff;" onclick="setCanopyColor('#1e293b', 'Negro', this)">Negro</button>
           <button class="swatch-btn" style="background:#b91c1c; color:#fff;" onclick="setCanopyColor('#b91c1c', 'Rojo', this)">Rojo</button>
-          <button class="swatch-btn" style="background:#475569; color:#fff;" onclick="setCanopyColor('#475569', 'Gris', this)">Gris</button>
           <button class="swatch-btn" style="background:#15803d; color:#fff;" onclick="setCanopyColor('#15803d', 'Verde', this)">Verde</button>
-          <button class="swatch-btn" style="background:#eab308; color:#0f172a;" onclick="setCanopyColor('#eab308', 'Amarillo', this)">Amarillo</button>
-          <label class="swatch-btn" style="background:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4); color:#fff; display:flex; align-items:center; justify-content:center;" title="Color personalizado">
-            HEX
-            <input type="color" value="#123985" onchange="setCanopyColor(this.value, 'Personalizado', null)" class="hidden" />
-          </label>
         </div>
       </div>
 
@@ -1121,6 +1237,11 @@
     </aside>
   </main>
 
+  <a class="mobile-cad-preview" href="#cad-svg" aria-label="Volver al plano del toldo">
+    <span>Ver plano</span>
+    <span id="mini-cad-canvas"></span>
+  </a>
+
   <div id="toast" class="toast">Mensaje</div>
 
   <script>
@@ -1161,14 +1282,69 @@
       }
     };
 
+    let canvasZoom = 1;
+
+    function updateCanvasZoom(zoom) {
+      canvasZoom = Math.max(1, Math.min(2, zoom));
+      const content = document.getElementById('cad-zoom-content');
+      content.style.width = `${canvasZoom * 100}%`;
+      content.style.maxWidth = `${860 * canvasZoom}px`;
+      document.getElementById('zoom-level').textContent = `${Math.round(canvasZoom * 100)}%`;
+      document.getElementById('zoom-out').disabled = canvasZoom <= 1;
+      document.getElementById('zoom-in').disabled = canvasZoom >= 2;
+    }
+
+    function adjustCanvasZoom(change) {
+      updateCanvasZoom(canvasZoom + change);
+    }
+
+    function resetCanvasZoom() {
+      updateCanvasZoom(1);
+    }
+
     /* ==========================================================================
        INICIALIZACIÓN Y LOGO DE MUESTRA VECTORIAL
        ========================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
+      updateCanvasZoom(canvasZoom);
       createInitialSampleLogo();
       setupCanvasDragging();
       render();
+      setupMobileCadPreviewVisibility();
     });
+
+    function setupMobileCadPreviewVisibility() {
+      const preview = document.querySelector('.mobile-cad-preview');
+      const canvas = document.getElementById('cad-svg');
+      if (!preview || !canvas) return;
+
+      const updateVisibility = () => {
+        const bounds = canvas.getBoundingClientRect();
+        const isVisible = bounds.bottom > 0 && bounds.top < window.innerHeight;
+        preview.classList.toggle('is-hidden', isVisible);
+      };
+
+      preview.addEventListener('click', (event) => {
+        event.preventDefault();
+        const stage = canvas.closest('.svg-stage');
+        const header = document.querySelector('.topbar');
+        const offset = header.getBoundingClientRect().height + 12;
+        const top = window.scrollY + stage.getBoundingClientRect().top - offset;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(([entry]) => {
+          preview.classList.toggle('is-hidden', entry.isIntersecting);
+        });
+        observer.observe(canvas);
+      } else {
+        window.addEventListener('scroll', updateVisibility, { passive: true });
+        window.addEventListener('resize', updateVisibility);
+        updateVisibility();
+      }
+    }
 
     function createInitialSampleLogo() {
       const svgSample = `
@@ -1763,6 +1939,43 @@
 
       scene.innerHTML = svg;
       renderSpecCards(summaryCards);
+      updateMiniCadPreview();
+    }
+
+    function updateMiniCadPreview() {
+      const original = document.getElementById('cad-svg');
+      const preview = document.getElementById('mini-cad-canvas');
+      const miniatura = original.cloneNode(true);
+      const elementos = [miniatura, ...miniatura.querySelectorAll('*')];
+      const ids = new Map();
+
+      elementos.forEach((elemento) => {
+        const id = elemento.getAttribute('id');
+        if (id) {
+          const miniId = id === 'cad-svg' ? 'mini-cad-svg' : `mini-${id}`;
+          ids.set(id, miniId);
+          elemento.setAttribute('id', miniId);
+        }
+      });
+
+      elementos.forEach((elemento) => {
+        Array.from(elemento.attributes).forEach(({ name, value }) => {
+          let actualizado = value.replace(/url\(#([^)]+)\)/g, (referencia, id) =>
+            `url(#${ids.get(id) || id})`);
+          if ((name === 'href' || name === 'xlink:href') && actualizado.startsWith('#')) {
+            const id = actualizado.slice(1);
+            actualizado = `#${ids.get(id) || id}`;
+          }
+          if (name === 'aria-labelledby' || name === 'aria-describedby') {
+            actualizado = actualizado.split(/\s+/).map(id => ids.get(id) || id).join(' ');
+          }
+          elemento.setAttribute(name, actualizado);
+        });
+      });
+
+      miniatura.setAttribute('aria-hidden', 'true');
+      miniatura.setAttribute('focusable', 'false');
+      preview.replaceChildren(miniatura);
     }
 
     /* ==========================================================================

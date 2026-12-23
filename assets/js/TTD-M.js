@@ -1,4 +1,4 @@
-import { cargarLogosMuestrario, guardarLogosMuestrario } from './muestrario-store.mjs?v=8';
+import { cargarLogosTTDM, guardarLogosTTDM } from './TTD-M-store.mjs?v=1';
 
 const $ = id => document.getElementById(id);
 let items = [];
@@ -15,8 +15,8 @@ function setStatus(message, isError = false) {
 function updateStatus() {
   const total = items.length;
   $('status').textContent = statusMessage || (total
-    ? `${total} ${total === 1 ? 'logo añadido' : 'logos añadidos'} al muestrario.`
-    : 'Añade imágenes para comenzar tu muestrario.');
+    ? `${total} ${total === 1 ? 'logo añadido' : 'logos añadidos'} a TTD-M.`
+    : 'Añade imágenes para comenzar en TTD-M.');
   $('status').classList.toggle('status-error', statusIsError);
   const hojas = Math.ceil(total / getPageCapacity());
   $('count').textContent = total ? `${hojas} ${hojas === 1 ? 'hoja' : 'hojas'}` : '';
@@ -35,7 +35,7 @@ function getPageCapacity() {
 }
 
 function render() {
-  const { cols, rows, capacity } = getSettings();
+  const { cols, capacity } = getSettings();
   const paper = $('paper').value;
   const dimensions = {
     letter: ['215.9mm', '279.4mm'],
@@ -54,6 +54,9 @@ function render() {
   document.head.append(pageStyle);
 
   for (let offset = 0; offset < items.length; offset += capacity) {
+    const pageItems = items.slice(offset, offset + capacity);
+    const pageCols = Math.min(cols, pageItems.length);
+    const pageRows = Math.ceil(pageItems.length / pageCols);
     const page = document.createElement('article');
     page.className = 'page';
     const heading = document.createElement('h2');
@@ -64,10 +67,10 @@ function render() {
 
     const grid = document.createElement('div');
     grid.className = 'cells';
-    grid.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
-    grid.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
+    grid.style.gridTemplateColumns = `repeat(${pageCols},minmax(0,1fr))`;
+    grid.style.gridTemplateRows = `repeat(${pageRows},minmax(0,1fr))`;
 
-    items.slice(offset, offset + capacity).forEach((item, index) => {
+    pageItems.forEach((item, index) => {
       const cell = document.createElement('div');
       cell.className = 'cell';
       const image = document.createElement('img');
@@ -109,14 +112,14 @@ function render() {
 
 async function guardarCambios(mensaje) {
   try {
-    await guardarLogosMuestrario(items);
+    await guardarLogosTTDM(items);
     render();
     setStatus(mensaje);
     return true;
   } catch (error) {
-    console.error('No se pudo guardar el muestrario:', error);
+    console.error('No se pudo guardar TTD-M:', error);
     render();
-    setStatus('No se pudo guardar el muestrario en este dispositivo. Revisa el almacenamiento disponible e inténtalo de nuevo.', true);
+    setStatus('No se pudo guardar TTD-M en este dispositivo. Revisa el almacenamiento disponible e inténtalo de nuevo.', true);
     return false;
   }
 }
@@ -138,7 +141,7 @@ async function añadirArchivos(files) {
     });
   });
 
-  const guardado = await guardarCambios(`${aceptados.length} ${aceptados.length === 1 ? 'logo añadido' : 'logos añadidos'} al muestrario.`);
+  const guardado = await guardarCambios(`${aceptados.length} ${aceptados.length === 1 ? 'logo añadido' : 'logos añadidos'} a TTD-M.`);
   if (guardado && rechazados) {
     setStatus(`${aceptados.length} ${aceptados.length === 1 ? 'logo añadido' : 'logos añadidos'}; se omitieron ${rechazados} archivo(s). Usa PNG, JPEG o WebP.`);
   }
@@ -155,13 +158,13 @@ $('pages').addEventListener('click', async event => {
   if (!button) return;
   const [removed] = items.splice(Number(button.dataset.removeIndex), 1);
   if (removed) URL.revokeObjectURL(removed.url);
-  await guardarCambios('Logo quitado del muestrario.');
+  await guardarCambios('Logo quitado de TTD-M.');
 });
 
 $('clear').addEventListener('click', async () => {
   items.forEach(item => URL.revokeObjectURL(item.url));
   items = [];
-  await guardarCambios('Muestrario vaciado.');
+  await guardarCambios('TTD-M vaciado.');
 });
 
 for (const id of ['heading', 'order', 'paper', 'cols', 'rows', 'names', 'checks']) {
@@ -175,7 +178,7 @@ $('print').addEventListener('click', () => {
 
 async function iniciar() {
   try {
-    const guardados = await cargarLogosMuestrario();
+    const guardados = await cargarLogosTTDM();
     items = guardados.map(logo => ({
       nombre: logo.nombre,
       blob: logo.blob,
@@ -184,9 +187,9 @@ async function iniciar() {
     render();
     if (items.length) setStatus(`${items.length} ${items.length === 1 ? 'logo restaurado' : 'logos restaurados'} desde este dispositivo.`);
   } catch (error) {
-    console.error('No se pudo cargar el muestrario guardado:', error);
+    console.error('No se pudo cargar TTD-M guardado:', error);
     render();
-    setStatus('No se pudo cargar el muestrario guardado en este dispositivo.', true);
+    setStatus('No se pudo cargar TTD-M guardado en este dispositivo.', true);
   }
 }
 

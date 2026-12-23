@@ -1,4 +1,10 @@
 *{box-sizing:border-box}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:160ms ease-in both page-leave}
+::view-transition-new(root){animation:220ms ease-out both page-enter}
+@keyframes page-leave{to{opacity:0;transform:translateY(-8px)}}
+@keyframes page-enter{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 :root{
   --pizarra-900:#0f172a;
   --pizarra-800:#1e293b;

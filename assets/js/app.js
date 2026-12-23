@@ -377,6 +377,44 @@ function construirVisor() {
   claveLogo = claveEstadoLogo(estado.vista);
   claveGorro = `${estado.conGorro}`;
   actualizarChipsVisor();
+  sincronizarMiniVisor();
+}
+
+function sincronizarMiniVisor() {
+  const original = $('#visorSvg svg');
+  const destino = $('#miniVisor');
+  if (!original || !destino) return;
+
+  const miniatura = original.cloneNode(true);
+  const elementos = [miniatura, ...miniatura.querySelectorAll('*')];
+  const ids = new Map();
+
+  elementos.forEach((elemento) => {
+    const id = elemento.getAttribute('id');
+    if (id) {
+      ids.set(id, `mini-${id}`);
+      elemento.setAttribute('id', `mini-${id}`);
+    }
+  });
+
+  elementos.forEach((elemento) => {
+    Array.from(elemento.attributes).forEach(({ name, value }) => {
+      let actualizado = value.replace(/url\(#([^)]+)\)/g, (referencia, id) =>
+        `url(#${ids.get(id) || id})`);
+      if ((name === 'href' || name === 'xlink:href') && actualizado.startsWith('#')) {
+        const id = actualizado.slice(1);
+        actualizado = `#${ids.get(id) || id}`;
+      }
+      if (name === 'aria-labelledby' || name === 'aria-describedby') {
+        actualizado = actualizado.split(/\s+/).map(id => ids.get(id) || id).join(' ');
+      }
+      elemento.setAttribute(name, actualizado);
+    });
+  });
+
+  miniatura.setAttribute('aria-hidden', 'true');
+  miniatura.setAttribute('focusable', 'false');
+  destino.replaceChildren(miniatura);
 }
 
 function actualizarZoom(zoom) {
@@ -415,6 +453,7 @@ function actualizarVisor() {
   }
 
   actualizarChipsVisor();
+  sincronizarMiniVisor();
 }
 
 function actualizarChipsVisor() {
@@ -1599,6 +1638,7 @@ async function iniciar() {
   renderPanelDependiente();
   renderTallas();
   construirVisor();
+  configurarVisibilidadMiniVisor();
   actualizarZoom(estado.zoom);
   renderDesglose();
 
@@ -1606,6 +1646,29 @@ async function iniciar() {
   document.addEventListener('input', manejarInput);
   document.addEventListener('change', manejarInput);
   document.addEventListener('blur', manejarInput, true);
+}
+
+function configurarVisibilidadMiniVisor() {
+  const miniVisor = $('#miniVisorLink');
+  const visor = $('#visorSvg');
+  if (!miniVisor || !visor) return;
+
+  const actualizarVisibilidad = () => {
+    const limites = visor.getBoundingClientRect();
+    const visible = limites.bottom > 0 && limites.top < window.innerHeight;
+    miniVisor.classList.toggle('is-hidden', visible);
+  };
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entrada]) => {
+      miniVisor.classList.toggle('is-hidden', entrada.isIntersecting);
+    });
+    observer.observe(visor);
+  } else {
+    window.addEventListener('scroll', actualizarVisibilidad, { passive: true });
+    window.addEventListener('resize', actualizarVisibilidad);
+    actualizarVisibilidad();
+  }
 }
 
 document.addEventListener('DOMContentLoaded', iniciar);
